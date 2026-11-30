@@ -651,16 +651,18 @@ describe("PlanCheckCompare", () => {
 
 				const rows = cells(wrapper);
 				const widths = (r: number) =>
-					rows[r][4]
-						.findAll("[role=img] > div")
-						.map((d) => d.attributes("style"));
-				expect(widths(0)).toEqual([
-					"width: 66.66666666666666%;",
-					"width: 100%;",
-				]);
+					rows[r][4].findAll("[role=img] > div").map((d) =>
+						// a percentage, or NaN
+						Number(
+							/^([\d.]+)%$/.exec(
+								(d.element as HTMLElement).style.width
+							)?.[1]
+						)
+					);
+				expect(widths(0)).toEqual([expect.closeTo(200 / 3, 3), 100]);
 				// the endless payback has no bar, nothing at all draws none
-				expect(widths(2)).toEqual(["width: 100%;", "width: 0%;"]);
-				expect(widths(4)).toEqual(["width: 0%;", "width: 0%;"]);
+				expect(widths(2)).toEqual([100, 0]);
+				expect(widths(4)).toEqual([0, 0]);
 			});
 		});
 

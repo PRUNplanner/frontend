@@ -51,8 +51,8 @@ describe("PHoverCard", () => {
 		expect(placement).toBe("right");
 		expect(region.attributes("aria-label")).toBe("RAT market");
 		// 1440 − 350 − 8 offset − 8 edge
-		expect(region.find("div").attributes("style")).toContain(
-			"max-width: 1074px"
+		expect((region.find("div").element as HTMLElement).style.maxWidth).toBe(
+			"1074px"
 		);
 	});
 
@@ -61,8 +61,8 @@ describe("PHoverCard", () => {
 		const { placement, region } = await openAt(768);
 
 		expect(placement).toBe("right");
-		expect(region.find("div").attributes("style")).toContain(
-			"max-width: 402px"
+		expect((region.find("div").element as HTMLElement).style.maxWidth).toBe(
+			"402px"
 		);
 	});
 

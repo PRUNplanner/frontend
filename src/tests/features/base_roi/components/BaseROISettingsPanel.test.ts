@@ -17,12 +17,16 @@ async function mountPanel(
 ) {
 	const updates: BaseROISettings[] = [];
 	const setups: unknown[] = [];
-	const { wrapper } = await mountComponent(BaseROISettingsPanel, {
-		settings,
-		exchanges: ["AI1"],
-		"onUpdate:settings": (v: BaseROISettings) => updates.push(v),
-		onSetup: () => setups.push(true),
-	});
+	const { wrapper } = await mountComponent(
+		BaseROISettingsPanel,
+		{
+			settings,
+			exchanges: ["AI1"],
+			"onUpdate:settings": (v: BaseROISettings) => updates.push(v),
+			onSetup: () => setups.push(true),
+		},
+		{ attach: true }
+	);
 	await flushPromises();
 	return { wrapper, updates, setups };
 }

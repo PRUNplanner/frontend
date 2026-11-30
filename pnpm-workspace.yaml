@@ -18,3 +18,11 @@ overrides:
     follow-redirects: ^1.16.2
     minimatch: ^11.0.1
     tmp: ^0.2.6
+    # GHSA-3g3m-2fjr-6pw4; js-beautify (via @vue/test-utils) uses glob only in its CLI
+    js-beautify>glob: ^14.0.2
+
+# dev-only: @anthropic-ai/mcpb (packs our own manifest in build:mcpb) needs zod 3, which has no fix for
+# GHSA-mrhx-c7xc-m3w5; the app and engine use zod 4.6.7+. Drop when mcpb moves to zod 4.
+auditConfig:
+    ignoreGhsas:
+        - GHSA-mrhx-c7xc-m3w5

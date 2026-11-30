@@ -78,7 +78,8 @@ vi.mock("@/features/planning/components/PlanProductionBuilding.vue", () => ({
 
 async function mountProduction(
 	props: Record<string, unknown> = {},
-	messages?: Record<string, unknown>
+	messages?: Record<string, unknown>,
+	attach = false
 ) {
 	return mountComponent(
 		PlanProduction,
@@ -94,7 +95,7 @@ async function mountProduction(
 			planetResources: [],
 			...props,
 		},
-		{ messages }
+		{ messages, attach }
 	);
 }
 
@@ -142,7 +143,8 @@ describe("PlanProduction", () => {
 		});
 
 		async function mountColumns() {
-			const mounted = await mountProduction();
+			// attached: getComputedStyle (gap, padding) is empty for a detached element
+			const mounted = await mountProduction({}, undefined, true);
 			const root = mounted.wrapper.find("[data-recipe-columns]")
 				.element as HTMLElement;
 			Object.defineProperty(root, "offsetWidth", { get: () => shown });

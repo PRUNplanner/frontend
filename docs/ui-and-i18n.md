@@ -5,7 +5,7 @@
 Build UI from the `P*` components, exported by `src/ui/index.ts`
 (`import { PButton, PSelect } from "@/ui"`; see the [hard rules](../AGENTS.md#hard-rules)
 for when to import by path). `PConfirmHost` and `PToastHost` are for
-`AppProvider.vue` only; `PPagination`, `PSelectElement`, `PToast` and
+`AppProvider.vue` only (imported by path, not exported from `@/ui`); `PPagination`, `PSelectElement`, `PToast` and
 `PLayerClose` are internal. Props are documented in each component's
 `defineProps`.
 

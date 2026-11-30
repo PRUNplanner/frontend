@@ -132,8 +132,13 @@ describe("PlanPOPR", () => {
 		).toBe("plan.tools.popr.chart.row");
 		// the need line at 5,000 of a 5,500 axis
 		expect(
-			row("settler").find("[data-need]").attributes("style")
-		).toContain(`left: ${(5000 / 5500) * 100}%`);
+			Number(
+				/^([\d.]+)%$/.exec(
+					(row("settler").find("[data-need]").element as HTMLElement)
+						.style.left
+				)?.[1]
+			)
+		).toBeCloseTo((5000 / 5500) * 100, 3);
 		// no need, no line
 		expect(row("technician").find("[data-need]").exists()).toBe(false);
 	});
