@@ -36,7 +36,8 @@ component / composable
     Other 4xx and discarded responses aren't reported. Paths are sent as
     templates (`util/pathTemplate.ts`).
   - Network errors are skipped while offline, and for reads (GET, or
-    `READ_POSTS`) unless the same path failed again within 10 min.
+    `READ_POSTS`) and autosave writes (`AUTOSAVE_WRITES`: preferences,
+    plan drafts) unless the same path failed again within 10 min.
   - Validation, 5xx and network errors also go to the backend
     (`reportClientError` in `lib/clientErrors.ts`, `POST /client-errors/`)
     from every user regardless of consent, production builds only, with
