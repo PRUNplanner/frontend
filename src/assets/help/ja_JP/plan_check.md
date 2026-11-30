@@ -113,7 +113,7 @@ Here's how the figures fit together, with made-up numbers. A plan makes 2,000 ȼ
 - **Target profit, ȼ/day** starts at today's profit, rounded up to the next 10,000.
 - The answer reads "{ticker} has to sell at" or "{ticker} has to be bought at" a price. When no price above 0 can reach the target, it says you can't reach that profit by changing this price.
 - **Plan price today** and the exchange's bid and ask right now show for comparison.
-- Once you change the material or the target, you also see the exchange's lowest and highest price in the 30 days up to its last day with trades. It uses the daily lows and highs of the days with trades, and for all exchanges it covers all four. A note warns you when the price you'd need is above or below anything paid in those 30 days.
+- Once you change the material or the target, you also see the exchange's lowest and highest price in the 30 days up to its last day with trades. It uses the daily lows and highs of the days with trades, and for all exchanges it covers AI1, CI1, IC1 and NC1, as Universe does. A note warns you when the price you'd need is above or below anything paid in those 30 days.
 
 ## Compare plans {#compare}
 
