@@ -1,13 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, h, ref } from "vue";
 import { flushPromises } from "@vue/test-utils";
-import { createPinia } from "pinia";
+import { createPinia, type Pinia } from "pinia";
 
 import BaseROIPage from "@/features/base_roi/components/BaseROIPage.vue";
 import BaseROISettingsPanel from "@/features/base_roi/components/BaseROISettingsPanel.vue";
 import { mountComponent } from "@/tests/mountComponent";
 import { memoryStorage } from "@/tests/memoryStorage";
 import { useUserStore } from "@/stores/userStore";
+import { usePlanningStore } from "@/stores/planningStore";
+import type { CX } from "@prunplanner/engine/schemas";
 
 const calculate = vi.hoisted(() => vi.fn());
 // the rows the mocked composable returns for the next mount
@@ -78,8 +80,13 @@ vi.mock("@/features/base_roi/components/BaseROISetup.vue", () => ({
 	default: { name: "BaseROISetup", props: ["show"], render: () => null },
 }));
 
+// the CX preferences the planning store holds, by uuid
+const cxs = (...uuids: string[]) => uuids.map((uuid) => ({ uuid }) as CX);
+
+let pinia: Pinia;
 async function mountPage(ready = true, loggedIn = true) {
-	const pinia = createPinia();
+	pinia = createPinia();
+	usePlanningStore(pinia).setCXs(cxs("cx-1", "cx-2", "cx-3"));
 	if (loggedIn)
 		useUserStore(pinia).$patch({ accessToken: "a", refreshToken: "r" });
 	const { wrapper } = await mountComponent(
@@ -256,5 +263,50 @@ describe("BaseROIPage", () => {
 		expect(
 			wrapper.findComponent({ name: "BaseROITable" }).props("cxUuid")
 		).toBe("cx-3");
+	});
+});
+
+describe("BaseROIPage: a CX gone from the store (frontend#783)", () => {
+	beforeEach(() => {
+		vi.stubGlobal("localStorage", memoryStorage());
+		calculate.mockReset();
+		state.rows = [];
+	});
+	afterEach(() => vi.unstubAllGlobals());
+
+	async function withCX() {
+		const wrapper = await mountPage();
+		wrapper
+			.findComponent({ name: "CXPreferenceSelector" })
+			.vm.$emit("update:cxUuid", "cx-1");
+		await flushPromises();
+		const table = () => wrapper.findComponent({ name: "BaseROITable" });
+		expect(table().props("cxUuid")).toBe("cx-1");
+		calculate.mockReset();
+		return table;
+	}
+
+	it("logout or an expired session: prices without a CX preference", async () => {
+		const table = await withCX();
+		usePlanningStore(pinia).$reset();
+		await flushPromises();
+		expect(table().props("cxUuid")).toBeUndefined();
+		expect(calculate).toHaveBeenCalledTimes(1);
+	});
+
+	it("the CX deleted in another tab: prices without a CX preference", async () => {
+		const table = await withCX();
+		usePlanningStore(pinia).setCXs(cxs("cx-2"));
+		await flushPromises();
+		expect(table().props("cxUuid")).toBeUndefined();
+		expect(calculate).toHaveBeenCalledTimes(1);
+	});
+
+	it("a reload that keeps the CX changes nothing", async () => {
+		const table = await withCX();
+		usePlanningStore(pinia).setCXs(cxs("cx-1", "cx-2"));
+		await flushPromises();
+		expect(table().props("cxUuid")).toBe("cx-1");
+		expect(calculate).not.toHaveBeenCalled();
 	});
 });
