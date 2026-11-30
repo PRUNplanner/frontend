@@ -7,7 +7,7 @@ import type { Exploration } from "@/features/market_exploration/marketExploratio
 export function useMarketExploration() {
 	/**
 	 * Requests the daily exploration history of
-	 * AI1, CI1, IC1, NC1 for single material ticker
+	 * AI1, CI1, IC1, NC1, CI2, NC2 for single material ticker
 	 * @author jplacht
 	 *
 	 * @async
@@ -22,6 +22,8 @@ export function useMarketExploration() {
 			CI1: [],
 			IC1: [],
 			NC1: [],
+			CI2: [],
+			NC2: [],
 		};
 
 		// fetch multiple exploration data
@@ -30,6 +32,8 @@ export function useMarketExploration() {
 			"CI1",
 			"IC1",
 			"NC1",
+			"CI2",
+			"NC2",
 		].map((exchangeTicker) =>
 			useQuery("GetExplorationData", {
 				exchangeTicker: exchangeTicker,

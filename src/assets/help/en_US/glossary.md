@@ -93,9 +93,9 @@ Production fees are set in the planet's currency. PRUNplanner adds them to costs
 
 ## CX {#cx}
 
-A commodity exchange, one of the game's player-run markets, each with its own order book. PRUNplanner's prices and volumes cover AI1, CI1, IC1 and NC1.
+A commodity exchange, one of the game's player-run markets, each with its own order book. PRUNplanner's prices and volumes cover AI1, CI1, IC1, NC1, CI2 and NC2.
 
-AI1 is at Antares, CI1 at Benten, IC1 at Hortus and NC1 at Moria. Market Live also shows CI2 (Arclight) and NC2 (Hubur), and XIT actions can start from their warehouses. Trade off the CX, on local markets or by contract, isn't in this data. See [Exchanges](/help/exchanges).
+AI1 is at Antares, CI1 at Benten, IC1 at Hortus, NC1 at Moria, CI2 at Arclight and NC2 at Hubur. CI2 and NC2 trade far less, so many materials have no price there, and [[universe|Universe]] leaves them out. XIT actions can start from any of the six warehouses. Trade off the CX, on local markets or by contract, isn't in this data. See [Exchanges](/help/exchanges).
 
 ## Degradation {#degradation}
 
@@ -367,7 +367,7 @@ Search, filters and XIT actions use tickers.
 
 ## Universe {#universe}
 
-PRUNplanner's average over the four exchanges AI1, CI1, IC1 and NC1. It isn't a place where anyone can trade.
+PRUNplanner's average over the four exchanges AI1, CI1, IC1 and NC1. CI2 and NC2 aren't part of it. It isn't a place where anyone can trade.
 
 PRUNplanner uses the Universe VWAP 30D for every price that no rule of your exchange preference covers, and for every price of an empire without one. See [How a price is found](/help/exchanges#how-a-price-is-found).
 

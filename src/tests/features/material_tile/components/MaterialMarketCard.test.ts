@@ -85,7 +85,7 @@ describe("MaterialMarketCard", () => {
 		expect(wrapper.text()).toContain("material_tile.card.universe_vwap");
 		expect(
 			wrapper.findAll("tbody tr").map((tr) => tr.attributes("data-cx"))
-		).toEqual(["AI1", "CI1", "IC1", "NC1", "UNIVERSE"]);
+		).toEqual(["AI1", "CI1", "IC1", "NC1", "CI2", "NC2", "UNIVERSE"]);
 		expect(headers(wrapper)).toEqual([
 			"material_tile.card.columns.cx",
 			"material_tile.card.columns.ask",
@@ -190,6 +190,8 @@ describe("MaterialMarketCard", () => {
 			"30.0 %",
 			"30.0 %",
 			"30.0 %",
+			"30.0 %",
+			"30.0 %",
 			"7.5 %",
 		]);
 	});
@@ -238,7 +240,7 @@ describe("MaterialMarketCard", () => {
 
 		// once the card stayed open a moment
 		expect(sparkCalls).not.toHaveBeenCalled();
-		await vi.waitFor(() => expect(sparkCalls).toHaveBeenCalledTimes(4));
+		await vi.waitFor(() => expect(sparkCalls).toHaveBeenCalledTimes(6));
 		await flushPromises();
 		expect(sparkCalls).toHaveBeenCalledWith({
 			exchange: "AI1",
@@ -246,7 +248,7 @@ describe("MaterialMarketCard", () => {
 			tickers: ["RAT"],
 		});
 		const sparks = wrapper.findAllComponents(PSparkline);
-		expect(sparks).toHaveLength(4);
+		expect(sparks).toHaveLength(6);
 		expect(sparks[0].props("domain")).toEqual([100, 102]);
 	});
 

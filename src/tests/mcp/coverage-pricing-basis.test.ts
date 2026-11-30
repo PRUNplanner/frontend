@@ -10,7 +10,7 @@ import {
 	loadGameData,
 	resolvePlanetId,
 } from "@/mcp/gameData";
-import { basisBook, basisText } from "@/mcp/priceBasis";
+import { basisBook, basisText, PriceBasisSchema } from "@/mcp/priceBasis";
 import { API_KEY, fakeBackend, fixtures } from "@/tests/mcp/fakeBackend";
 
 // Types & Interfaces
@@ -63,6 +63,37 @@ describe("price bases", () => {
 		});
 	});
 
+	it("CI2 and NC2: own bases, BEST_ASKBID across all six", () => {
+		const game = stubGameData({
+			"W.AI1": { ask: 10, bid: 8 },
+			"W.CI2": { ask: 7, bid: 0, vwap_7d: 0, vwap_30d: 0 },
+			"W.NC2": { ask: 12, bid: 11, vwap_7d: 11.5, vwap_30d: 11 },
+			"W.UNIVERSE": { vwap_30d: 9 },
+		});
+		expect(PriceBasisSchema.parse("CI2_ASKBID")).toBe("CI2_ASKBID");
+		expect(PriceBasisSchema.parse("NC2_30D")).toBe("NC2_30D");
+
+		const best = basisBook("BEST_ASKBID", undefined, "KW-688c", game);
+		expect(best.getPrice("W", "BUY")).toBe(7);
+		expect(best.getPriceSource("W", "BUY").exchange).toBe("CI2");
+		expect(best.getPrice("W", "SELL")).toBe(11);
+		expect(best.getPriceSource("W", "SELL").exchange).toBe("NC2");
+
+		expect(
+			basisBook("NC2_7D", undefined, "KW-688c", game).getPrice("W", "BUY")
+		).toBe(11.5);
+		// no CI2 buyers: the Universe VWAP 30D, flagged as fallback
+		const ci2 = basisBook("CI2_ASKBID", undefined, "KW-688c", game);
+		expect(ci2.getPrice("W", "BUY")).toBe(7);
+		expect(ci2.getPrice("W", "SELL")).toBe(9);
+		expect(ci2.getPriceSource("W", "SELL")).toMatchObject({
+			level: "fallback",
+			exchange: "UNIVERSE",
+			key: "vwap_30d",
+			zero: false,
+		});
+	});
+
 	it("BEST_ASKBID without any quote falls back to the plan's book", () => {
 		const plain = basisBook("BEST_ASKBID", undefined, "KW-688c", GAME);
 		// no CX preference: the plan's book is the Universe VWAP 30D
@@ -96,7 +127,7 @@ describe("price bases", () => {
 
 	it("says in words how each basis prices", () => {
 		expect(basisText("BEST_ASKBID", cx).note).toBe(
-			"Priced with bought at the lowest ask and sold at the highest bid across AI1, CI1, IC1, NC1 instead of the plan's CX preference; a material without that price falls back to the Universe VWAP 30D (or the plan's price)."
+			"Priced with bought at the lowest ask and sold at the highest bid across AI1, CI1, IC1, NC1, CI2, NC2 instead of the plan's CX preference; a material without that price falls back to the Universe VWAP 30D (or the plan's price)."
 		);
 		expect(basisText("AI1_7D", cx)).toMatchObject({
 			cx_preference: null,

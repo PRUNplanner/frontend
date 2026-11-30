@@ -21,6 +21,14 @@ const CXExchangeOptionTypeSchema = z.enum([
 	"CI1_BID",
 	"IC1_ASK",
 	"IC1_BID",
+	"CI2_7D",
+	"CI2_30D",
+	"CI2_ASK",
+	"CI2_BID",
+	"NC2_7D",
+	"NC2_30D",
+	"NC2_ASK",
+	"NC2_BID",
 ]);
 export type CXExchangeOptionType = z.infer<typeof CXExchangeOptionTypeSchema>;
 
