@@ -93,9 +93,9 @@ Les frais de production sont fixés dans la monnaie de la planète. PRUNplanner 
 
 ## CX {#cx}
 
-Un échange de marchandises (commodity exchange), l'un des marchés du jeu tenus par les joueurs, chacun avec son propre carnet d'ordres. Les prix et les volumes de PRUNplanner couvrent AI1, CI1, IC1 et NC1.
+Un échange de marchandises (commodity exchange), l'un des marchés du jeu tenus par les joueurs, chacun avec son propre carnet d'ordres. PRUNplanner's prices and volumes cover AI1, CI1, IC1, NC1, CI2 and NC2.
 
-AI1 se trouve à Antares, CI1 à Benten, IC1 à Hortus et NC1 à Moria. Marché en direct affiche aussi CI2 (Arclight) et NC2 (Hubur), et les actions XIT peuvent partir de leurs entrepôts. Les échanges hors du CX, sur les marchés locaux ou par contrat, ne figurent pas dans ces données. Voir [Bourses](/help/exchanges).
+AI1 is at Antares, CI1 at Benten, IC1 at Hortus, NC1 at Moria, CI2 at Arclight and NC2 at Hubur. CI2 and NC2 trade far less, so many materials have no price there, and [[universe|Universe]] leaves them out. XIT actions can start from any of the six warehouses. Les échanges hors du CX, sur les marchés locaux ou par contrat, ne figurent pas dans ces données. Voir [Bourses](/help/exchanges).
 
 ## Dégradation {#degradation}
 
@@ -367,7 +367,7 @@ La recherche, les filtres et les actions XIT utilisent les tickers.
 
 ## Univers {#universe}
 
-La moyenne de PRUNplanner sur les quatre échanges AI1, CI1, IC1 et NC1. Ce n'est pas un endroit où l'on peut échanger.
+La moyenne de PRUNplanner sur les quatre échanges AI1, CI1, IC1 et NC1. CI2 and NC2 aren't part of it. Ce n'est pas un endroit où l'on peut échanger.
 
 PRUNplanner utilise le VWAP 30j Univers pour chaque prix qu'aucune règle de ta préférence d'échange ne couvre, et pour chaque prix d'un empire qui n'en a pas. Voir [Comment un prix est trouvé](/help/exchanges#how-a-price-is-found).
 
