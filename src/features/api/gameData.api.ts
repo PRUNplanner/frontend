@@ -1,3 +1,5 @@
+import pLimit from "p-limit";
+
 // services
 import { apiService } from "@/lib/apiService";
 
@@ -41,6 +43,37 @@ import {
 	MarketSummarySchema,
 	type MarketSummary,
 } from "@/features/api/schemas/marketSummary.schemas";
+
+/**
+ * Chunk requests open at once. All chunks of a ~3,000-planet refresh at
+ * once (16–19 POSTs) pushed the API p95 over 1 s (Axiom monitor
+ * "API slow", 2026-11-27).
+ */
+const PLANET_BATCH_IN_FLIGHT = 2;
+
+/**
+ * Sends ids in chunks of 200 (the backend's limit), at most
+ * PLANET_BATCH_IN_FLIGHT at once, results in chunk order
+ * @author jplacht
+ *
+ * @param {string[]} ids Planet Natural Ids
+ * @param {(chunk: string[]) => Promise<T[]>} send One chunk's request
+ * @returns {Promise<T[]>} All results; rejects on the first failed chunk
+ */
+async function postInChunks<T>(
+	ids: string[],
+	send: (chunk: string[]) => Promise<T[]>
+): Promise<T[]> {
+	const limit = pLimit(PLANET_BATCH_IN_FLIGHT);
+	const chunks: string[][] = [];
+	for (let i = 0; i < ids.length; i += 200)
+		chunks.push(ids.slice(i, i + 200));
+
+	const results = await Promise.all(
+		chunks.map((chunk) => limit(() => send(chunk)))
+	);
+	return results.flat();
+}
 
 /**
  * Calls the /data/materials API endpoint
@@ -118,21 +151,14 @@ export async function callDataPlanet(planetNaturalId: string): Promise<Planet> {
 export async function callDataMultiplePlanets(
 	planetNaturalIds: string[]
 ): Promise<Planet[]> {
-	const chunks: string[][] = [];
-	for (let i = 0; i < planetNaturalIds.length; i += 200)
-		chunks.push(planetNaturalIds.slice(i, i + 200));
-
-	const results = await Promise.all(
-		chunks.map((chunk) =>
-			apiService.post(
-				"/data/planets/multiple/",
-				chunk,
-				PlanetMultipleRequestPayloadSchema,
-				PlanetMultiplePayloadSchema
-			)
+	return postInChunks(planetNaturalIds, (chunk) =>
+		apiService.post(
+			"/data/planets/multiple/",
+			chunk,
+			PlanetMultipleRequestPayloadSchema,
+			PlanetMultiplePayloadSchema
 		)
 	);
-	return results.flat();
 }
 
 /**
@@ -291,19 +317,12 @@ export async function callPlanetLastPOPR(
 export async function callDataMultiplePOPR(
 	planetNaturalIds: string[]
 ): Promise<PlanetPopulationReport[]> {
-	const chunks: string[][] = [];
-	for (let i = 0; i < planetNaturalIds.length; i += 200)
-		chunks.push(planetNaturalIds.slice(i, i + 200));
-
-	const results = await Promise.all(
-		chunks.map((chunk) =>
-			apiService.post(
-				"/data/planets/popr/",
-				chunk,
-				PlanetMultipleRequestPayloadSchema,
-				PlanetPopulationReportsSchema
-			)
+	return postInChunks(planetNaturalIds, (chunk) =>
+		apiService.post(
+			"/data/planets/popr/",
+			chunk,
+			PlanetMultipleRequestPayloadSchema,
+			PlanetPopulationReportsSchema
 		)
 	);
-	return results.flat();
 }
