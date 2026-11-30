@@ -73,7 +73,14 @@ describe("MaterialDataChart", () => {
 
 		expect(load).toHaveBeenCalledWith("RAT");
 		const lines = series(wrapper);
-		expect(lines.map((s) => s.key)).toEqual(["AI1", "CI1", "IC1", "NC1"]);
+		expect(lines.map((s) => s.key)).toEqual([
+			"AI1",
+			"CI1",
+			"IC1",
+			"NC1",
+			"CI2",
+			"NC2",
+		]);
 		// always the last 30 days, the data covers the last 4
 		expect(lines[0].values).toHaveLength(30);
 		expect(lines[0].values.slice(-4)).toEqual([240, null, 236, null]);

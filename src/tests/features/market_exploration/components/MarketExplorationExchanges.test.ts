@@ -61,7 +61,14 @@ describe("MarketExplorationExchanges", () => {
 			key: string;
 			values: (number | null)[];
 		}[];
-		expect(series.map((s) => s.key)).toEqual(["AI1", "CI1", "IC1", "NC1"]);
+		expect(series.map((s) => s.key)).toEqual([
+			"AI1",
+			"CI1",
+			"IC1",
+			"NC1",
+			"CI2",
+			"NC2",
+		]);
 		expect(series[0].values).toEqual([236, 237]);
 		expect(series[1].values).toEqual([null, 258]);
 		expect(chart.props("volume")).toEqual([20, 20]);

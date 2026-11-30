@@ -199,6 +199,42 @@ describe("getPriceSource", () => {
 		});
 	});
 
+	it("prices a CI2 planet rule at CI2 and flags its gaps at 0", () => {
+		const ci2: Record<string, Exchange> = {
+			"RAT.CI2": { vwap_7d: 140 } as Exchange,
+			"DW.CI2": { vwap_7d: 0 } as Exchange,
+		};
+		const book = createPriceBook(
+			() => ({
+				cx_empire: [],
+				cx_planets: [
+					{
+						planet: "KW-688c",
+						preferences: [{ type: "BOTH", exchange: "CI2_7D" }],
+					},
+				],
+				ticker_empire: [],
+				ticker_planets: [],
+			}),
+			"KW-688c",
+			(id) => ci2[id] ?? getExchange(id)
+		);
+		expect(book.getPrice("RAT", "BUY")).toBe(140);
+		expect(book.getPriceSource("RAT", "SELL")).toEqual({
+			level: "planet_exchange",
+			exchange: "CI2",
+			key: "vwap_7d",
+			zero: false,
+			volume: "CI2",
+		});
+		// no trades on CI2: 0, flagged, no fallback
+		expect(book.getPrice("DW", "BUY")).toBe(0);
+		expect(book.getPriceSource("DW", "BUY")).toMatchObject({
+			exchange: "CI2",
+			zero: true,
+		});
+	});
+
 	it("reports one failed lookup per book", () => {
 		const onError = vi.fn();
 		const book = createPriceBook(

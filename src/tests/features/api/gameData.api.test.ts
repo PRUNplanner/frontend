@@ -318,4 +318,62 @@ describe("GameData API Calls", async () => {
 		]);
 		spyApiServicePost.mockRestore();
 	});
+
+	describe.each([
+		["callDataMultiplePlanets", callDataMultiplePlanets],
+		["callDataMultiplePOPR", callDataMultiplePOPR],
+	] as const)("%s: chunk concurrency", (_name, call) => {
+		// replies after a tick with the chunk's ids, counting requests open
+		function spyDelayedPost(failChunk?: number) {
+			let open = 0;
+			let maxOpen = 0;
+			const spy = vi
+				.spyOn(apiService, "post")
+				.mockImplementation(async (_url, body) => {
+					const index = spy.mock.calls.length - 1;
+					open++;
+					maxOpen = Math.max(maxOpen, open);
+					await new Promise((r) => setTimeout(r, 5));
+					open--;
+					if (index === failChunk) throw new Error(`chunk ${index}`);
+					return body;
+				});
+			return { spy, maxOpen: () => maxOpen };
+		}
+
+		it("1,000 ids: 5 requests, at most 2 open, results in order", async () => {
+			const { spy, maxOpen } = spyDelayedPost();
+			const ids = Array.from({ length: 1000 }, (_, i) => `AB-${i}`);
+
+			const result = await call(ids);
+
+			expect(spy.mock.calls.map((c) => c[1])).toStrictEqual(
+				[0, 200, 400, 600, 800].map((i) => ids.slice(i, i + 200))
+			);
+			expect(maxOpen()).toBe(2);
+			expect(result).toStrictEqual(ids);
+			spy.mockRestore();
+		});
+
+		it("200 ids send one request, none send none", async () => {
+			const { spy } = spyDelayedPost();
+			const ids = Array.from({ length: 200 }, (_, i) => `AB-${i}`);
+
+			await call(ids);
+			expect(spy).toHaveBeenCalledTimes(1);
+
+			spy.mockClear();
+			expect(await call([])).toStrictEqual([]);
+			expect(spy).not.toHaveBeenCalled();
+			spy.mockRestore();
+		});
+
+		it("rejects with the failing chunk's error", async () => {
+			const { spy } = spyDelayedPost(2);
+			const ids = Array.from({ length: 1000 }, (_, i) => `AB-${i}`);
+
+			await expect(call(ids)).rejects.toThrow("chunk 2");
+			spy.mockRestore();
+		});
+	});
 });

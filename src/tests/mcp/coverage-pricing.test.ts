@@ -482,6 +482,8 @@ describe("get_price_history", () => {
 			"CI1",
 			"IC1",
 			"NC1",
+			"CI2",
+			"NC2",
 			"UNIVERSE",
 		]);
 		const ai1 = data.exchanges.AI1;

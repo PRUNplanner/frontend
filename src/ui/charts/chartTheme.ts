@@ -9,6 +9,8 @@ const EXCHANGE_TOKENS: Record<string, string> = {
 	CI1: "--color-cx-ci1",
 	IC1: "--color-cx-ic1",
 	NC1: "--color-cx-nc1",
+	CI2: "--color-cx-ci2",
+	NC2: "--color-cx-nc2",
 };
 
 /** cost parts 1..4 (inputs, workforce, degradation, shipping or production fees) reuse the exchange hues */

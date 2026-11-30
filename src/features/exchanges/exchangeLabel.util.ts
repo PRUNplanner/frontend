@@ -17,6 +17,8 @@ export const CX_DOT_COLOR: Record<EXCHANGES_TYPE, string> = {
 	CI1: "var(--color-cx-ci1)",
 	IC1: "var(--color-cx-ic1)",
 	NC1: "var(--color-cx-nc1)",
+	CI2: "var(--color-cx-ci2)",
+	NC2: "var(--color-cx-nc2)",
 	UNIVERSE: "var(--color-muted)",
 };
 

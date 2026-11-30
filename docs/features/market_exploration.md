@@ -1,7 +1,7 @@
 # market_exploration
 
 **Purpose.** Historical exchange data (price, volume, candlesticks) for a
-material on the four player exchanges.
+material on the six player exchanges.
 
 **Used by.**
 - `views/tools/MarketExplorationView.vue` (`/market-exploration`, optional
@@ -15,7 +15,7 @@ material on the four player exchanges.
 
 | File | Role |
 | --- | --- |
-| `useMarketExploration.ts` | `getMaterialExplorationData(ticker)`: daily history of AI1, CI1, IC1, NC1 in parallel (`GetExplorationData`) |
+| `useMarketExploration.ts` | `getMaterialExplorationData(ticker)`: daily history of AI1, CI1, IC1, NC1, CI2, NC2 in parallel (`GetExplorationData`) |
 | `useMarketExplorationChart.ts` | Series and candlesticks for one exchange (`CandleInterval`: daily/weekly/monthly), normalised to UTC midnight with gaps filled |
 | `marketExploration.util.ts` | `exchangeLines(data, metric, rangeDays)`: one line per exchange on continuous UTC days (null without trades) plus total traded volume; `cheapestExchange(values)` |
 | `marketExploration.schemas.ts` | Zod `ExplorationPayloadSchema` / `Exploration` (lives here, not in `features/api/schemas`) |

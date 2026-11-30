@@ -4,7 +4,15 @@ import type {
 	IMaterialExchangeOverview,
 } from "@prunplanner/engine";
 
-const CXS: EXCHANGES_TYPE[] = ["AI1", "CI1", "IC1", "NC1", "UNIVERSE"];
+const CXS: EXCHANGES_TYPE[] = [
+	"AI1",
+	"CI1",
+	"IC1",
+	"NC1",
+	"CI2",
+	"NC2",
+	"UNIVERSE",
+];
 
 type PerCx = Partial<Record<EXCHANGES_TYPE, number>>;
 

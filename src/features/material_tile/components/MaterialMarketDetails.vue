@@ -10,7 +10,7 @@
 	// Util
 	import {
 		isRare,
-		MARKET_EXCHANGES,
+		UNIVERSE_EXCHANGES,
 		marketRows,
 		marketSummary,
 		planLine,
@@ -65,7 +65,7 @@
 	const rare = computed(() => isRare(overview));
 	const active = computed(
 		() =>
-			MARKET_EXCHANGES.filter(
+			UNIVERSE_EXCHANGES.filter(
 				(cx) => overview.exchange_status[cx] === "ACTIVE"
 			).length
 	);

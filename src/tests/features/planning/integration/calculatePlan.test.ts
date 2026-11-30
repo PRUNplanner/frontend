@@ -92,6 +92,25 @@ describe("planning engine", () => {
 			expect(a.result).not.toBe(b.result);
 		});
 
+		it("skips the core module, habs and storage among production buildings (#782)", () => {
+			const clean = etherwindPlan();
+			const stray = etherwindPlan();
+			stray.plan_data.buildings.push(
+				{ name: "CM", amount: 1, active_recipes: [] },
+				{ name: "HB1", amount: 2, active_recipes: [] },
+				{ name: "STO", amount: 1, active_recipes: [] }
+			);
+			const input = (plan: Plan) => ({
+				plan,
+				empire: undefined,
+				cxUuid: undefined,
+			});
+
+			expect(calculatePlan(input(stray), ctx).result).toStrictEqual(
+				calculatePlan(input(clean), ctx).result
+			);
+		});
+
 		it("recipeOptions: false only leaves out recipe options", () => {
 			const plan = etherwindPlan();
 			const full = calculatePlan(
