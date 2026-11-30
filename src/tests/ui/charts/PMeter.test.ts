@@ -22,7 +22,10 @@ describe("PMeter", () => {
 		const { meter, fill } = await mountMeter(404, 750);
 
 		// 404 / 750 = 53.87 %
-		expect(fill.attributes("style")).toContain("width: 53.8666");
+		const width = /width: ([\d.]+)%/.exec(
+			fill.attributes("style") ?? ""
+		)?.[1];
+		expect(Number(width)).toBeCloseTo((404 / 750) * 100, 3);
 		expect(fill.classes()).not.toContain("bg-negative");
 		expect(meter.attributes("aria-label")).toBe("Area 54 % used");
 	});

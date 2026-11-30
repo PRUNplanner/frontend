@@ -15,9 +15,10 @@
 			planning tools and features are accessible globally. The platform
 			natively supports
 			<strong>
-				{{ SupportedLanguages.map((e) => e.label).join(", ") }} </strong
-			>. Want to see PRUNplanner in your language? Join our translation
-			project on
+				{{
+					SupportedLanguages.map((e) => e.label).join(", ")
+				}} </strong>. Want to see PRUNplanner in your language? Join our
+			translation project on
 			<a
 				href="https://crowdin.com/project/prunplanner"
 				target="_blank"

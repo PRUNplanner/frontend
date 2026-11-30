@@ -577,7 +577,8 @@ describe("PlanView", () => {
 				(id) =>
 					item(wrapper, id)
 						.attributes("style")!
-						.match(/, (\d+)px/)![1]
+						.match(/translate\([\d.]+px(?:, ([\d.]+)px)?\)/)![1] ??
+					"0"
 			);
 			expect(new Set(tops).size).toBe(1);
 
@@ -2214,11 +2215,11 @@ describe("PlanView", () => {
 				.find(`[data-item="i-${id}"]`)
 				.attributes("style")!;
 			const [, x, y] = style.match(
-				/translate\(([\d.]+)px, ([\d.]+)px\)/
+				/translate\(([\d.]+)px(?:, ([\d.]+)px)?\)/
 			)!;
 			return {
 				x: +x,
-				y: +y,
+				y: +(y ?? 0),
 				w: parseFloat(style.match(/width: ([\d.]+)px/)![1]),
 			};
 		};

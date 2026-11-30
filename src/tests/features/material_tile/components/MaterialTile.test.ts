@@ -67,7 +67,7 @@ const YELLOW = "rgb(255, 255, 71)";
 const GREEN = "rgb(60, 179, 113)";
 
 const gradient = (empty: string, color: string) =>
-	`background: linear-gradient(transparent ${empty}%, ${color} 0%);`;
+	`background: linear-gradient(transparent ${+empty}%, ${color} 0%);`;
 
 async function mountTile(
 	props: Record<string, unknown> = {},

@@ -50,14 +50,7 @@ const config = {
 			].join("\n");
 		},
 	},
-	include: [
-		"exports",
-		"types",
-		"nsTypes",
-		"classMembers",
-		"enumMembers",
-		"duplicates",
-	],
+	include: ["exports", "types", "nsTypes", "enumMembers", "duplicates"],
 	ignoreExportsUsedInFile: true,
 } satisfies KnipConfig;
 

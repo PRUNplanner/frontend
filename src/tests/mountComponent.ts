@@ -17,7 +17,7 @@ import {
 } from "@vue/test-utils";
 import { createPinia, type Pinia } from "pinia";
 import { createI18n } from "vue-i18n";
-import { PConfirmHost } from "@/ui";
+import PConfirmHost from "@/ui/components/PConfirmHost.vue";
 import { usePlanningStore } from "@/stores/planningStore";
 import { cxFixture } from "@/tests/features/cx/cx.fixtures";
 import { afterEach } from "vitest";
@@ -34,7 +34,8 @@ enableAutoUnmount(afterEach);
  * for components calling useConfirm(). `messages` (en_US) lets `<i18n-t>` render
  * its slots, which a key-only i18n drops (`locale` puts them in another
  * locale). `attach` mounts it into the
- * document, for focus checks. `setup` runs in the root's setup, to
+ * document, for focus and visibility checks (jsdom computes no style for a
+ * detached element, so `isVisible()` misses `v-show`). `setup` runs in the root's setup, to
  * provide() what the component injects.
  */
 export async function mountComponent(
