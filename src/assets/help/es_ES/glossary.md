@@ -93,9 +93,9 @@ Las tasas de producción se fijan en la moneda del planeta. PRUNplanner las suma
 
 ## CX {#cx}
 
-Una bolsa de comercio (commodity exchange), uno de los mercados del juego gestionados por jugadores, cada uno con su propio libro de órdenes. Los precios y volúmenes de PRUNplanner cubren AI1, CI1, IC1 y NC1.
+Una bolsa de comercio (commodity exchange), uno de los mercados del juego gestionados por jugadores, cada uno con su propio libro de órdenes. PRUNplanner's prices and volumes cover AI1, CI1, IC1, NC1, CI2 and NC2.
 
-AI1 está en Antares, CI1 en Benten, IC1 en Hortus y NC1 en Moria. Mercado en vivo también muestra CI2 (Arclight) y NC2 (Hubur), y las acciones de XIT pueden partir de sus almacenes. El comercio fuera de la CX, en mercados locales o por contrato, no está en estos datos. Consulta [Bolsas](/help/exchanges).
+AI1 is at Antares, CI1 at Benten, IC1 at Hortus, NC1 at Moria, CI2 at Arclight and NC2 at Hubur. CI2 and NC2 trade far less, so many materials have no price there, and [[universe|Universe]] leaves them out. XIT actions can start from any of the six warehouses. El comercio fuera de la CX, en mercados locales o por contrato, no está en estos datos. Consulta [Bolsas](/help/exchanges).
 
 ## Degradación {#degradation}
 
@@ -367,7 +367,7 @@ La búsqueda, los filtros y las acciones de XIT usan tickers.
 
 ## Universe {#universe}
 
-La media de PRUNplanner sobre las cuatro bolsas AI1, CI1, IC1 y NC1. No es un lugar donde se pueda comerciar.
+La media de PRUNplanner sobre las cuatro bolsas AI1, CI1, IC1 y NC1. CI2 and NC2 aren't part of it. No es un lugar donde se pueda comerciar.
 
 PRUNplanner usa el VWAP 30D de Universe para todo precio que no cubra ninguna regla de tu preferencia de bolsa, y para todos los precios de un imperio sin preferencia. Consulta [Cómo se obtiene un precio](/help/exchanges#how-a-price-is-found).
 
