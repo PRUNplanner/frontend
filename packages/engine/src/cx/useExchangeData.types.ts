@@ -1,6 +1,7 @@
 import type { Exchange } from "../schemas/gameData.schemas";
 
-export type EXCHANGES_TYPE = "AI1" | "CI1" | "IC1" | "NC1" | "UNIVERSE";
+export type EXCHANGES_TYPE =
+	"AI1" | "CI1" | "IC1" | "NC1" | "CI2" | "NC2" | "UNIVERSE";
 
 export type SIGNIFICANCE_LEVEL =
 	"STABLE" | "SIGNIFICANT" | "HIGHLY-SIGNIFICANT";

@@ -98,7 +98,9 @@ An example of VWAP with made-up numbers: on one day 100 units trade for 5,000 ȼ
 
 What the basis does to your plans: VWAP is one price for both sides, so with the same VWAP rule for buying and selling a material gets the same buy and sell price. With Ask for buying and Bid for selling, a plan buys at the cheapest offer and sells to the highest buy order, and the gap between the two, the [[spread]], shows in its profit.
 
-[[Universe]] combines all four exchanges and only has VWAP prices. PRUNplanner refreshes exchange prices about every 30 minutes.
+[[Universe]] combines AI1, CI1, IC1 and NC1 and only has VWAP prices. CI2 and NC2 aren't part of it, so no Universe price changes because of them. PRUNplanner refreshes exchange prices about every 30 minutes.
+
+CI2 (Arclight) and NC2 (Hubur) trade far less than the other four. In November 2026 only about 40 materials on CI2 and 70 on NC2 had a trade in the last 7 days. You can still price with them, and a material without a price there counts as 0 ȼ and is marked amber, as on any exchange: PRUNplanner doesn't take a price from another exchange.
 
 ## Setting an Exchange Rule {#exchange-rule}
 
@@ -108,7 +110,7 @@ The **Exchange price** box on **All planets** and on each planet sets the exchan
 - **Separate buy and sell**: its own exchange and basis per side. A side can stay **Not set**, and then falls through to the next level.
 - **Use all-planets rule** (planets only): the planet follows the all-planets rule, shown as "Uses the all-planets rule: …".
 
-For each side you choose **Exchange for {side}** (AI1, CI1, IC1, NC1 or Universe) and **Price basis for {side}** (VWAP 7D, VWAP 30D, Ask, Bid). Universe only offers the two VWAPs. When you switch a planet from the all-planets rule to its own, it starts with the choice it inherited.
+For each side you choose **Exchange for {side}** (AI1, CI1, IC1, NC1, CI2, NC2 or Universe) and **Price basis for {side}** (VWAP 7D, VWAP 30D, Ask, Bid). Universe only offers the two VWAPs. When you switch a planet from the all-planets rule to its own, it starts with the choice it inherited.
 
 ## Presets {#presets}
 
@@ -182,9 +184,9 @@ EMPIRE;BUY;;RAT;45
 
 Every material [[ticker]] in PRUNplanner opens a market card. Hover it (or focus it with the keyboard) and the card appears. On a touch screen or a narrow window, tapping opens it as a sheet from the bottom.
 
-The card shows one row per exchange plus Universe, with Ask, Bid, [[spread|Spread]], VWAP 7D and VWAP 30D, the change of 7D against 30D, a 30-day price line and the units traded per day (30-day average). Below that, short lines cover the trend across exchanges, the order books (units offered and wanted) and how far apart the exchanges' prices are. If a material trades less than one unit per day on all four exchanges together, the card marks it as rarely traded.
+The card shows one row per exchange (AI1, CI1, IC1, NC1, CI2, NC2) plus Universe, with Ask, Bid, [[spread|Spread]], VWAP 7D and VWAP 30D, the change of 7D against 30D, a 30-day price line and the units traded per day (30-day average). Below that, short lines cover the trend across exchanges, the order books (units offered and wanted) and how far apart the exchanges' prices are. Those lines, like Universe, cover AI1, CI1, IC1 and NC1. If a material trades less than one unit per day on those four together, the card marks it as rarely traded.
 
-When the ticker belongs to a plan, an empire or a setup, the card also shows how much of the material it buys or sells per day and its [[share-of-volume|share of the daily volume]]: Fine below 10 %, Watch from 10 %, Too big from 50 %. These are the same limits as [Plan check](/help/plan_check#market-check). For example, if a plan sells 60 units a day and the exchange traded 9,000 units in the last 30 days, that's 300 a day, and the plan's share is 60 ÷ 300 = 20 %: Watch.
+When the ticker belongs to a plan, an empire or a setup, the card also shows how much of the material it buys or sells per day and its [[share-of-volume|share of the daily volume]]: Fine below 10 %, Watch from 10 %, Too big from 50 %. These are the same limits as [Plan check](/help/plan_check#market-check). Where the card names the other exchanges at Watch or Too big, it looks at AI1, CI1, IC1 and NC1: on the thin CI2 and NC2 almost any plan would be Too big. Their own rows still show your share. For example, if a plan sells 60 units a day and the exchange traded 9,000 units in the last 30 days, that's 300 a day, and the plan's share is 60 ÷ 300 = 20 %: Watch.
 
 - Click the ticker to pin the card. Esc or × closes it. In a plan's Material I/O and in the HQ Calculator, a click opens the details right away.
 - **Market details →** opens a drawer with the material's weight and volume, the data date, a table per exchange (**Prices**, **Order books**, **Volume**), a 30-day chart and **Market health** (breadth, volume-weighted trend, order book balance, price cohesion).

@@ -62,10 +62,12 @@
 		ExchangeRange,
 	} from "@/features/market_exploration/marketExploration.types";
 
-	const exchangeOptions = ["AI1", "CI1", "IC1", "NC1"].map((e) => ({
-		label: e,
-		value: e,
-	}));
+	const exchangeOptions = ["AI1", "CI1", "IC1", "NC1", "CI2", "NC2"].map(
+		(e) => ({
+			label: e,
+			value: e,
+		})
+	);
 
 	const intervals: CandleInterval[] = ["daily", "weekly", "monthly"];
 
