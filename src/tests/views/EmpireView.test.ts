@@ -72,7 +72,11 @@ const {
 	trackEvent: vi.fn(),
 	loadGameData: vi.fn(async () => ({})),
 	costOverview: vi.fn(() => ({})),
-	materialIOState: vi.fn(async () => ({ state: true }) as object | undefined),
+	// a new state every run: the page sends only a state that changed
+	materialIOState: (() => {
+		let run = 0;
+		return vi.fn(async () => ({ run: ++run }) as object | undefined);
+	})(),
 	reply: { empires: [] as unknown[], patchFails: false },
 }));
 
