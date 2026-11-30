@@ -83,7 +83,15 @@ export const API_ENDPOINTS: IAPIEndpoint[] = [
 	),
 ];
 
-export const API_EXCHANGES = ["AI1", "CI1", "IC1", "NC1", "UNIVERSE"];
+export const API_EXCHANGES = [
+	"AI1",
+	"CI1",
+	"IC1",
+	"NC1",
+	"CI2",
+	"NC2",
+	"UNIVERSE",
+];
 
 /** market_daily allows at most 31 days for one exchange */
 export const API_DAYS = ["1", "7", "14", "31"];

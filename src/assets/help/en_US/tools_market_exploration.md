@@ -1,4 +1,4 @@
-Before you plan around a price or trade on it, check Market Exploration to see whether that price is normal, rising or falling. It shows the price history and the current market of one material on all four exchanges.
+Before you plan around a price or trade on it, check Market Exploration to see whether that price is normal, rising or falling. It shows the price history and the current market of one material on all six exchanges.
 
 ## Price history {#history}
 
@@ -12,7 +12,7 @@ PRUNplanner builds the history from the daily price data [[fio|FIO]] delivers. A
 
 ## Key figures {#kpis}
 
-The tiles at the top describe the material across all four exchanges ([[universe|Universe]]):
+The tiles at the top describe the material across AI1, CI1, IC1 and NC1, the four exchanges of [[universe|Universe]] (CI2 and NC2 aren't part of it):
 
 | Tile | What it shows |
 | --- | --- |
@@ -41,7 +41,7 @@ Weighted Trend shows "—" when any of the four exchanges had no trades in the l
 
 Here you see one exchange as a candlestick chart (open, high, low, close per period), with the traded units as bars below.
 
-- **Exchange**: AI1 (default), CI1, IC1 or NC1.
+- **Exchange**: AI1 (default), CI1, IC1, NC1, CI2 or NC2.
 - **Interval**: **Daily**, **Weekly** (weeks start on Monday) or **Monthly**, in UTC.
 
 A day without data shows as a flat candle at the last close with 0 volume, so a gap looks like a quiet day.

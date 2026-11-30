@@ -13,7 +13,15 @@ import {
 import type { Exploration } from "@/features/market_exploration/marketExploration.schemas";
 import type { CandleInterval } from "@/features/market_exploration/marketExploration.types";
 
-const EXCHANGES = ["AI1", "CI1", "IC1", "NC1", "UNIVERSE"] as const;
+const EXCHANGES = [
+	"AI1",
+	"CI1",
+	"IC1",
+	"NC1",
+	"CI2",
+	"NC2",
+	"UNIVERSE",
+] as const;
 const DAY = 86_400_000;
 const day = (epoch: number): string =>
 	new Date(epoch).toISOString().slice(0, 10);
@@ -136,7 +144,7 @@ export const getPriceHistory = defineTool({
 			.array(z.enum(EXCHANGES))
 			.min(1)
 			.optional()
-			.describe("Default: the four exchanges and UNIVERSE"),
+			.describe("Default: AI1, CI1, IC1, NC1, CI2, NC2 and UNIVERSE"),
 		days: z
 			.union([z.number().int().min(7).max(5000), z.literal("all")])
 			.optional(),

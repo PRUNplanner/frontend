@@ -16,9 +16,12 @@ export function useExchangeData() {
 		"CI1",
 		"IC1",
 		"NC1",
+		"CI2",
+		"NC2",
 		"UNIVERSE",
 	];
 
+	// the exchanges Universe sums up; CI2 and NC2 are not part of it
 	const exchangeGameTypesArray: EXCHANGES_TYPE[] = [
 		"AI1",
 		"CI1",
@@ -76,6 +79,32 @@ export function useExchangeData() {
 		};
 	}
 
+	/**
+	 * An exchange without a row: no trades, no orders
+	 * @author jplacht
+	 */
+	function untraded(ticker: string, exchange: EXCHANGES_TYPE): Exchange {
+		return {
+			ticker,
+			exchange_code: exchange,
+			ticker_id: `${ticker}.${exchange}`,
+			calendar_date: new Date(0),
+			exchange_status: "INACTIVE",
+			traded_daily: 0,
+			vwap_daily: 0,
+			sum_traded_7d: 0,
+			avg_traded_7d: 0,
+			vwap_7d: 0,
+			sum_traded_30d: 0,
+			avg_traded_30d: 0,
+			vwap_30d: 0,
+			ask: 0,
+			bid: 0,
+			supply: 0,
+			demand: 0,
+		};
+	}
+
 	async function getMaterialExchangeOverview(
 		materialTicker: string
 	): Promise<IMaterialExchangeOverview> {
@@ -113,12 +142,14 @@ export function useExchangeData() {
 		);
 		const hasUniverse = exchangeTypesArray.includes("UNIVERSE");
 
-		// Fetch specific real exchanges
+		// Fetch specific real exchanges; CI2 and NC2 may be missing from a copy
+		// fetched before the backend served them: no row reads as untraded
 		await Promise.all(
 			specificTypes.map(async (type) => {
-				const ticker = await getExchangeTicker(
-					`${materialTicker}.${type}`
-				);
+				const id = `${materialTicker}.${type}`;
+				const ticker = exchangeGameTypesArray.includes(type)
+					? await getExchangeTicker(id)
+					: ((await get(id)) ?? untraded(materialTicker, type));
 				overview.vwap_daily[type] = ticker.vwap_daily;
 				overview.vwap_7d[type] = ticker.vwap_7d;
 				overview.vwap_30d[type] = ticker.vwap_30d;
@@ -160,7 +191,7 @@ export function useExchangeData() {
 
 			let totalLocalSupply = 0;
 			let totalLocalDemand = 0;
-			specificTypes.forEach((type) => {
+			exchangeGameTypesArray.forEach((type) => {
 				totalLocalSupply += overview.supply[type] || 0;
 				totalLocalDemand += overview.demand[type] || 0;
 			});
@@ -178,11 +209,11 @@ export function useExchangeData() {
 			 * Measures the percentage of individual exchanges currently in an uptrend (7D VWAP > 30D VWAP).
 			 * High breadth confirms a trend's strength; low breadth suggests a move might be a "fakeout" driven by a single outlier exchange.
 			 */
-			const bullishCount = specificTypes.filter(
+			const bullishCount = exchangeGameTypesArray.filter(
 				(t) => overview.vwap_7d[t] > overview.vwap_30d[t]
 			).length;
 			overview.systemic_health.diffusionIndex =
-				(bullishCount / specificTypes.length) * 100;
+				(bullishCount / exchangeGameTypesArray.length) * 100;
 
 			/**
 			 * Global Liquidity Ratio (Absorption Capacity):
@@ -197,14 +228,12 @@ export function useExchangeData() {
 			 * Volume-Weighted Global Trend (VWGT):
 			 * Calculates the "Real" market move by weighting each exchange's price change by its 7D traded volume.
 			 */
-			overview.systemic_health.weightedTrend = specificTypes.reduce(
-				(acc, t) => {
+			overview.systemic_health.weightedTrend =
+				exchangeGameTypesArray.reduce((acc, t) => {
 					const trend = overview.vwap_analysis[t].percentChange;
 					const weight = overview.sum_traded_7d[t] / totalVol7d;
 					return acc + trend * weight;
-				},
-				0
-			);
+				}, 0);
 
 			/**
 			 * Price Cohesion (Coefficient of Variation):
@@ -212,7 +241,9 @@ export function useExchangeData() {
 			 * - Low % (< 1.5%): High Cohesion. Exchanges are in "lock-step"; the market is efficient and highly liquid.
 			 * - High % (> 5.0%): High Fragmentation. Significant price gaps exist between exchanges
 			 */
-			const vwapList = specificTypes.map((t) => overview.vwap_7d[t]);
+			const vwapList = exchangeGameTypesArray.map(
+				(t) => overview.vwap_7d[t]
+			);
 			const mean = vwapList.reduce((a, b) => a + b, 0) / vwapList.length;
 			const stdDev = Math.sqrt(
 				vwapList
