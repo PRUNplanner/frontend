@@ -98,7 +98,9 @@ PRUNplanner 计算你的规划时，表格会显示 **正在计算你的规划�
 
 基准对规划的影响：VWAP 买卖两侧是同一个价，所以买卖用同一条 VWAP 规则时，材料买入价和卖出价一样。买入用 Ask、卖出用 Bid 时，规划按最便宜的卖单买入、按最高的买单卖出，两者之间的差价（[[spread|价差]]）就体现在利润里。买入用 Ask、卖出用 Bid 时，规划按最便宜的卖单买入、按最高的买单卖出，两者之间的差价（[[spread|价差]]）就体现在利润里。买入用 Ask、卖出用 Bid 时，规划按最便宜的卖单买入、按最高的买单卖出，两者之间的差价（[[spread|价差]]）就体现在利润里。买入用 Ask、卖出用 Bid 时，规划按最便宜的卖单买入、按最高的买单卖出，两者之间的差价（[[spread|价差]]）就体现在利润里。买入用 Ask、卖出用 Bid 时，规划按最便宜的卖单买入、按最高的买单卖出，两者之间的差价（[[spread|价差]]）就体现在利润里。
 
-[[Universe]] 把四个交易所合在一起，只有 VWAP 价格。 PRUNplanner 大约每 30 分钟刷新一次交易所价格。 PRUNplanner 大约每 30 分钟刷新一次交易所价格。 PRUNplanner 大约每 30 分钟刷新一次交易所价格。 PRUNplanner 大约每 30 分钟刷新一次交易所价格。
+[[Universe]] combines AI1, CI1, IC1 and NC1 and only has VWAP prices. CI2 and NC2 aren't part of it, so no Universe price changes because of them. PRUNplanner 大约每 30 分钟刷新一次交易所价格。
+
+CI2 (Arclight) and NC2 (Hubur) trade far less than the other four. In November 2026 only about 40 materials on CI2 and 70 on NC2 had a trade in the last 7 days. You can still price with them, and a material without a price there counts as 0 ȼ and is marked amber, as on any exchange: PRUNplanner doesn't take a price from another exchange.
 
 ## 设置交易所规则 {#exchange-rule}
 
@@ -108,7 +110,7 @@ PRUNplanner 计算你的规划时，表格会显示 **正在计算你的规划�
 - **买卖分开**：两侧各自设交易所和基准。某一侧可以留 **未设置**，这样就会落到下一层。
 - **使用全部星球规则**（仅星球）：该星球跟随全部星球规则，显示为「使用全部星球规则：…」。
 
-每一侧都要选 **{side}的交易所**（AI1、CI1、IC1、NC1 或 Universe）和 **{side}的价格基准**（VWAP 7D、VWAP 30D、Ask、Bid）。 Universe 只提供两种 VWAP。把一个星球从全部星球规则切到自己的规则时，它会先带着继承来的选择。 Universe 只提供两种 VWAP。把一个星球从全部星球规则切到自己的规则时，它会先带着继承来的选择。
+For each side you choose **Exchange for {side}** (AI1, CI1, IC1, NC1, CI2, NC2 or Universe) and **Price basis for {side}** (VWAP 7D, VWAP 30D, Ask, Bid). Universe 只提供两种 VWAP。把一个星球从全部星球规则切到自己的规则时，它会先带着继承来的选择。
 
 ## 预设 {#presets}
 
@@ -179,9 +181,9 @@ Location;Type;CX;Ticker;Price EMPIRE;BOTH;NC1_30D;; EMPIRE;BUY;;RAT;45
 
 PRUNplanner 里每个材料的 [[ticker]] 都能打开一张市场卡片。把鼠标移上去（或用键盘聚焦），卡片就会出现。在触摸屏或窄窗口下，点一下会从底部弹出卡片。把鼠标移上去（或用键盘聚焦），卡片就会出现。在触摸屏或窄窗口下，点一下会从底部弹出卡片。把鼠标移上去（或用键盘聚焦），卡片就会出现。在触摸屏或窄窗口下，点一下会从底部弹出卡片。把鼠标移上去（或用键盘聚焦），卡片就会出现。在触摸屏或窄窗口下，点一下会从底部弹出卡片。把鼠标移上去（或用键盘聚焦），卡片就会出现。在触摸屏或窄窗口下，点一下会从底部弹出卡片。把鼠标移上去（或用键盘聚焦），卡片就会出现。在触摸屏或窄窗口下，点一下会从底部弹出卡片。
 
-卡片里每个交易所加 Universe 各占一行，列出卖价、买价、[[spread|价差]]、VWAP 7D 和 VWAP 30D、7D 相对 30D 的变化、30 天价格曲线，以及每日成交单位数（30 天平均）。再下面几行简短地介绍各交易所之间的走势、订单簿（挂出和求购的单位数），以及各交易所价格的差距。如果一种材料在四个交易所合计每天成交不到一个单位，卡片会标注它很少交易。再下面几行简短地介绍各交易所之间的走势、订单簿（挂出和求购的单位数），以及各交易所价格的差距。如果一种材料在四个交易所合计每天成交不到一个单位，卡片会标注它很少交易。再下面几行简短地介绍各交易所之间的走势、订单簿（挂出和求购的单位数），以及各交易所价格的差距。如果一种材料在四个交易所合计每天成交不到一个单位，卡片会标注它很少交易。再下面几行简短地介绍各交易所之间的走势、订单簿（挂出和求购的单位数），以及各交易所价格的差距。如果一种材料在四个交易所合计每天成交不到一个单位，卡片会标注它很少交易。
+The card shows one row per exchange (AI1, CI1, IC1, NC1, CI2, NC2) plus Universe, with Ask, Bid, [[spread|Spread]], VWAP 7D and VWAP 30D, the change of 7D against 30D, a 30-day price line and the units traded per day (30-day average). 再下面几行简短地介绍各交易所之间的走势、订单簿（挂出和求购的单位数），以及各交易所价格的差距。 Those lines, like Universe, cover AI1, CI1, IC1 and NC1. If a material trades less than one unit per day on those four together, the card marks it as rarely traded.
 
-当这个代号属于某个规划、帝国或配置时，卡片还会显示它每天买入或卖出多少这种材料，以及它 [[share-of-volume|占每日成交量的比例]]：低于 10 % 为正常，10 % 起需留意，50 % 起过大。这些限制和 [规划检查](/help/plan_check#market-check) 里的相同。例如，一个规划每天卖出 60 个单位，而交易所在过去 30 天成交了 9,000 个单位，也就是每天 300 个，那么这个规划的占比是 60 ÷ 300 = 20 %：需留意。
+当这个代号属于某个规划、帝国或配置时，卡片还会显示它每天买入或卖出多少这种材料，以及它 [[share-of-volume|占每日成交量的比例]]：低于 10 % 为正常，10 % 起需留意，50 % 起过大。这些限制和 [规划检查](/help/plan_check#market-check) 里的相同。 Where the card names the other exchanges at Watch or Too big, it looks at AI1, CI1, IC1 and NC1: on the thin CI2 and NC2 almost any plan would be Too big. Their own rows still show your share. 例如，一个规划每天卖出 60 个单位，而交易所在过去 30 天成交了 9,000 个单位，也就是每天 300 个，那么这个规划的占比是 60 ÷ 300 = 20 %：需留意。
 
 - 点一下代号可以把卡片固定住。按 Esc 或点 × 可以关掉它。在规划的「材料投入/产出」和总部计算器里，点一下会直接打开详情。
 - **市场详情 →** 会打开一个抽屉，里面有该材料的重量和体积、数据日期、每个交易所一张表（**价格**、**订单簿**、**成交量**）、30 天图表，以及 **市场健康度**（广度、成交量加权走势、订单簿平衡、价格一致性）。
