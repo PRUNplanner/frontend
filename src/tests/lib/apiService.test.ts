@@ -435,6 +435,57 @@ describe("ApiService", () => {
 			});
 		});
 
+		describe("network error: autosave writes", () => {
+			const PREFS = "/user/preferences/";
+			const DRAFT = `${PLAN}draft/`;
+
+			it("a lone one is not reported, a repeat is", async () => {
+				const now = vi.spyOn(Date, "now").mockReturnValue(40_000_000);
+				onTestFinished(() => now.mockRestore());
+				mock.onPatch(PREFS).networkError();
+				const patch = () =>
+					apiService.patch(PREFS, { id: 1 }, schema, schema);
+
+				await expect(patch()).rejects.toThrowError();
+				expect(trackException).not.toHaveBeenCalled();
+				expect(reportClientError).not.toHaveBeenCalled();
+
+				// the retry, a debounce later
+				now.mockReturnValue(40_000_000 + 10_000);
+				await expect(patch()).rejects.toThrowError();
+				expect(trackException).toHaveBeenCalledOnce();
+				expect(tracked().props).toMatchObject({
+					path_template: PREFS,
+					method: "PATCH",
+				});
+				expect(reported()).toMatchObject({ kind: "network" });
+			});
+
+			it("a lone draft one is not reported", async () => {
+				mock.onPut(DRAFT).networkError();
+
+				await expect(
+					apiService.put(DRAFT, { id: 1 }, schema, schema)
+				).rejects.toThrowError();
+
+				expect(trackException).not.toHaveBeenCalled();
+				expect(reportClientError).not.toHaveBeenCalled();
+			});
+
+			it("a plan save is still reported at once", async () => {
+				mock.onPut(PLAN).networkError();
+
+				await expect(
+					apiService.put(PLAN, { id: 1 }, schema, schema)
+				).rejects.toThrowError();
+
+				expect(tracked().props).toMatchObject({
+					path_template: "/planning/plan/:uuid/",
+					method: "PUT",
+				});
+			});
+		});
+
 		it("network error: a repeated GET one", async () => {
 			const now = vi.spyOn(Date, "now").mockReturnValue(2_000_000);
 			onTestFinished(() => now.mockRestore());

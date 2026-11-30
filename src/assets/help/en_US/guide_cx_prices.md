@@ -20,7 +20,7 @@ Read more: [Exchange preferences](/help/exchanges#exchange-preferences), [Manage
 ## 2. Set your home exchange with a preset {#step-2}
 
 1. Open **All planets** in the list on the left. Its rules apply to every planet that doesn't have its own.
-2. In the **Exchange price** box, pick your home exchange: AI1, CI1, IC1 or NC1.
+2. In the **Exchange price** box, pick your home exchange: AI1, CI1, IC1, NC1, CI2 or NC2. CI2 and NC2 trade far less, so many materials have no price there.
 3. Click a preset:
    - **Average · VWAP 30D** buys and sells at the 30-day [[vwap|VWAP]] of that exchange, a steady average of what was traded. [Your first base](/help/guide_first_base#step-2) works through a VWAP example.
    - **Trade now · buy Ask, sell Bid** buys at the cheapest offer and sells to the highest buyer right now. That's the price of trading at once.

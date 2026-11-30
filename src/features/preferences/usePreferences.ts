@@ -32,7 +32,8 @@ import type {
 // was scheduled in has ended: never send one user's preferences as another.
 // Only what changed since the last sync is sent, so a tab never resets keys
 // another tab or device changed. A failed sync is retried once on the next
-// debounce.
+// debounce. The layout toast is shown once until a sync succeeds again.
+let layoutFailureShown = false;
 const patchPrefs = async (session: string | undefined, retry = true) => {
 	const userStore = useUserStore();
 	if (session !== userStore.refreshToken) return;
@@ -45,13 +46,15 @@ const patchPrefs = async (session: string | undefined, retry = true) => {
 		const { useQuery } = await import("@/lib/query_cache/useQuery");
 		await useQuery("PatchPreferences", patch).execute();
 		markPreferencesSynced(patch);
+		layoutFailureShown = false;
 	} catch (err) {
 		reportError(err);
 		if (!retry) return;
 		syncToBackend(session, false);
 		// the layout stays in use here; say it isn't in the account yet
-		// (once, not again for the retry)
-		if ("planLayout" in patch) {
+		// (once, not again for the retry or the next change)
+		if ("planLayout" in patch && !layoutFailureShown) {
+			layoutFailureShown = true;
 			toast(i18n.global.t("plan.layout.not_saved"), { type: "error" });
 		}
 	}

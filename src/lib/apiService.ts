@@ -25,9 +25,9 @@ import axiosSetup from "@/util/axiosSetup";
 // when each API call was sent, for client_ms
 const sentAt = new WeakMap<object, number>();
 
-// last network error per read path: a lone one is a blip (e.g. a backend
-// deploy, a tab waking from sleep) the next refresh retries, only a repeat
-// is worth reporting. Failures within NETWORK_BURST_MS of it are the same
+// last network error per read or autosave path: a lone one is a blip (e.g.
+// a backend deploy, a tab waking from sleep) the next refresh or change
+// retries, only a repeat is worth reporting. Failures within NETWORK_BURST_MS of it are the same
 // blip (parallel chunks, every expired query refetched at once)
 // ponytail: only catches the retry of queries expiring within it (GetAllShared
 // expires after 60 min), track the query retry instead if those matter
@@ -42,9 +42,16 @@ const API_TIMEOUT_MS = 30_000;
 // path templates of reads sent as POST for their body
 const READ_POSTS = new Set(["/data/planets/multiple/"]);
 
+// path templates of autosave writes: the next change or the retry sends
+// them again, so a lone network error is a blip like a read's
+const AUTOSAVE_WRITES = new Set([
+	"/user/preferences/",
+	"/planning/plan/:uuid/draft/",
+]);
+
 /**
- * Records a network error of a read and tells if the same path failed
- * in an earlier blip within NETWORK_REPEAT_MS before
+ * Records a network error of a read or autosave and tells if the same
+ * path failed in an earlier blip within NETWORK_REPEAT_MS before
  *
  * @param {string} pathTemplate Path template
  * @returns {boolean} Repeated failure
@@ -299,7 +306,9 @@ class ApiService {
 
 			if (
 				status === undefined &&
-				(method === "GET" || READ_POSTS.has(path_template)) &&
+				(method === "GET" ||
+					READ_POSTS.has(path_template) ||
+					AUTOSAVE_WRITES.has(path_template)) &&
 				!isRepeatedNetworkFailure(path_template)
 			)
 				return;

@@ -34,7 +34,7 @@
 	const theme = useChartTheme();
 	const { getMaterialExplorationData } = useMarketExploration();
 
-	const EXCHANGES = ["AI1", "CI1", "IC1", "NC1"];
+	const EXCHANGES = ["AI1", "CI1", "IC1", "NC1", "CI2", "NC2"];
 
 	const data = ref<Record<string, Exploration[]> | null>(null);
 	const failed = ref(false);

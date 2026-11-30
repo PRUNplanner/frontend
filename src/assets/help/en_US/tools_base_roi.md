@@ -36,7 +36,7 @@ The bottom of Settings says the same: "All rows assume the COGC and experts set 
 
 ## Row kinds {#row-kinds}
 
-- **Resource**: one resource on one planet, with RIG, EXT or COL and the planet's environment materials in the construction. PRUNplanner only calculates planets within **Max jumps (planet rows)** and resources with a daily [[extraction]] above 0. The row shows "@ planet · N jumps", the [[jumps]] to the nearest exchange of your exchange preference, or of all four exchanges if you have none.
+- **Resource**: one resource on one planet, with RIG, EXT or COL and the planet's environment materials in the construction. PRUNplanner only calculates planets within **Max jumps (planet rows)** and resources with a daily [[extraction]] above 0. The row shows "@ planet · N jumps", the [[jumps]] to the nearest exchange of your exchange preference, or of all four exchanges AI1, CI1, IC1 and NC1 if you have none. CI2 and NC2 don't count here: a preference that only uses them measures the jumps to the nearest of those four.
 - **Farming**: one FRM or ORC recipe on one fertile planet, with the planet's fertility in the yield. It shows "@ planet · N jumps" too. The **Resources** box in **Row kinds** shows or hides these rows along with the resource rows.
 - **Recipe**: one recipe of any other production building, on the standard planet. Use **Try on a planet** in the row's details to see it on a real planet.
 

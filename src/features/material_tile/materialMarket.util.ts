@@ -26,7 +26,17 @@ import type {
 	ShareVerdict,
 } from "@/features/material_tile/materialMarket.types";
 
-export const MARKET_EXCHANGES = ["AI1", "CI1", "IC1", "NC1"] as const;
+/** the exchanges the card shows, in order */
+export const MARKET_EXCHANGES = [
+	"AI1",
+	"CI1",
+	"IC1",
+	"NC1",
+	"CI2",
+	"NC2",
+] as const;
+/** the exchanges Universe sums up: the summary and the active count */
+export const UNIVERSE_EXCHANGES = ["AI1", "CI1", "IC1", "NC1"] as const;
 
 // spread % above which it shows amber
 const WIDE_SPREAD_PCT = 10;
@@ -166,14 +176,24 @@ export function isRare(overview: IMaterialExchangeOverview): boolean {
 }
 
 /**
- * The exchanges at the worst verdict, without Universe
+ * The rows of the four exchanges Universe sums up: the cross-exchange
+ * verdicts leave out Universe and the thin CI2 and NC2
+ * @author jplacht
+ */
+const universeRows = (rows: IMarketRow[]) =>
+	rows.filter((r) =>
+		(UNIVERSE_EXCHANGES as readonly string[]).includes(r.cx)
+	);
+
+/**
+ * The exchanges at the worst verdict, of Universe's four
  * @author jplacht
  */
 function worstOf(rows: IMarketRow[]): {
 	verdict: ShareVerdict;
 	exchanges: string[];
 } {
-	const own = rows.filter((r) => r.cx !== "UNIVERSE" && r.verdict);
+	const own = universeRows(rows).filter((r) => r.verdict);
 	for (const verdict of ["too_big", "watch"] as const) {
 		const exchanges = own
 			.filter((r) => r.verdict === verdict)
@@ -188,7 +208,7 @@ function worstOf(rows: IMarketRow[]): {
  * @author jplacht
  */
 function crossLine(rows: IMarketRow[]): Omit<IPlanLine, "checkExchange"> {
-	const own = rows.filter((r) => r.cx !== "UNIVERSE");
+	const own = universeRows(rows);
 	const { verdict, exchanges } = worstOf(rows);
 	// no volume counts as the largest share
 	const largest = own.reduce((a, b) =>
@@ -249,8 +269,8 @@ export function planLine(rows: IMarketRow[], check?: IMarketCheck): IPlanLine {
 	let detail: ITextRef;
 	if (check.exchange === "UNIVERSE") detail = crossLine(rows).chip;
 	else {
-		const others = rows.filter(
-			(r) => r.cx !== "UNIVERSE" && r.cx !== check.exchange
+		const others = universeRows(rows).filter(
+			(r) => r.cx !== check.exchange
 		);
 		const on = (v: ShareVerdict) =>
 			others
@@ -303,7 +323,7 @@ export function marketSummary(
 		? health.priceCohesion
 		: 0;
 
-	const priced = MARKET_EXCHANGES.filter((cx) => overview.vwap_7d[cx] > 0);
+	const priced = UNIVERSE_EXCHANGES.filter((cx) => overview.vwap_7d[cx] > 0);
 	const byPrice = [...priced].sort(
 		(a, b) => overview.vwap_7d[a] - overview.vwap_7d[b]
 	);

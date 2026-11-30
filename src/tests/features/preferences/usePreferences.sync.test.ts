@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from "pinia";
 
 import config from "@/lib/config";
 import { useUserStore } from "@/stores/userStore";
+import type { ElementId } from "@/features/planning/layout/planLayout.types";
 import {
 	startPreferenceSync,
 	usePreferences,
@@ -263,6 +264,49 @@ describe("usePreferences: backend sync", () => {
 			expect.stringContaining("Layout not saved to your account yet"),
 			{ type: "error" }
 		);
+	});
+
+	it("says it once until a sync succeeds, not again for the next change", async () => {
+		userStore.setToken("access-a", "refresh-a");
+		const layout = (folded: ElementId[]) =>
+			userStore.setPreference("planLayout", {
+				v: 1,
+				preset: "standard",
+				custom: null,
+				folded: { wide: folded, phone: [] },
+			});
+		// a sync that lands clears any earlier toast state
+		layout(["production"]);
+		await nextTick();
+		await vi.advanceTimersByTimeAsync(5000);
+		mocks.toast.mockClear();
+
+		failures.left = 10;
+		const folds: ElementId[][] = [
+			["planet"],
+			["planet", "workforce"],
+			["material-io"],
+		];
+		for (const folded of folds) {
+			layout(folded);
+			await nextTick();
+			await vi.advanceTimersByTimeAsync(10000);
+		}
+		expect(mocks.toast).toHaveBeenCalledTimes(1);
+
+		// back online: the next outage says it again
+		failures.left = 0;
+		layout(["planet"]);
+		await nextTick();
+		await vi.advanceTimersByTimeAsync(5000);
+		failures.left = 10;
+		layout([]);
+		await nextTick();
+		await vi.advanceTimersByTimeAsync(5000);
+		expect(mocks.toast).toHaveBeenCalledTimes(2);
+
+		// let its retry run, so no sync is left pending for the next test
+		await vi.advanceTimersByTimeAsync(5000);
 	});
 
 	it("one change runs one sync and one PATCH, however many callers", async () => {

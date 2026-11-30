@@ -6,6 +6,7 @@
 
 	// Stores
 	import { useUserStore } from "@/stores/userStore";
+	import { usePlanningStore } from "@/stores/planningStore";
 
 	// Composables
 	import { useBaseROI } from "@/features/base_roi/useBaseROI";
@@ -44,6 +45,15 @@
 		required: true,
 	});
 
+	// the CX actually priced with: one gone from the store (logout, expired
+	// session, deleted in another tab) falls back to no preference
+	const planningStore = usePlanningStore();
+	const activeCXUuid = computed(() =>
+		cxUuid.value && planningStore.cxs[cxUuid.value]
+			? cxUuid.value
+			: undefined
+	);
+
 	const { settings, hasStored } = useBaseROISettings();
 	const {
 		calculate,
@@ -59,7 +69,7 @@
 		historyFailed,
 		staffing,
 		populationFailed,
-	} = useBaseROI(settings, cxUuid);
+	} = useBaseROI(settings, activeCXUuid);
 
 	// first visit: the setup asks before anything is stored
 	const setupOpen = ref(!hasStored.value);
@@ -75,7 +85,7 @@
 				s.experts,
 				s.bufferDays,
 				s.maxJumps,
-				cxUuid.value,
+				activeCXUuid.value,
 			].join("|");
 		},
 		() => {
@@ -109,7 +119,7 @@
 	const userStore = useUserStore();
 
 	const exchanges = computed(() => {
-		void cxUuid.value;
+		void activeCXUuid.value;
 		return ready ? preferenceExchanges() : [];
 	});
 
@@ -205,7 +215,7 @@
 					:population-failed="populationFailed"
 					:active="active"
 					:try-on-planet="tryOnPlanet"
-					:cx-uuid="cxUuid" />
+					:cx-uuid="activeCXUuid" />
 				<!-- the data loaders: steps or an error over the table box only when slow -->
 				<div
 					:class="

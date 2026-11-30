@@ -17,7 +17,7 @@
 		title: t("empire.view_title"),
 	});
 
-	import { trackEvent, reportError } from "@/lib/analytics/useAnalytics";
+	import { trackEvent } from "@/lib/analytics/useAnalytics";
 
 	// Composables
 	import { useQuery } from "@/lib/query_cache/useQuery";
@@ -25,6 +25,7 @@
 	import { useMaterialIOUtil } from "@/features/planning/useMaterialIOUtil";
 	import { usePreferences } from "@/features/preferences/usePreferences";
 	import { useEmpireProfits } from "@/features/empire/useEmpireProfits";
+	import { useEmpireStateSave } from "@/features/empire/useEmpireStateSave";
 	import { useCXData } from "@/features/cx/useCXData";
 	import { calculateEmpireShippingDemand } from "@/features/empire/util/empireShippingDemand.util";
 	import { profitBreakdown } from "@/features/planning/util/profitBreakdown.util";
@@ -94,6 +95,7 @@
 	const props = defineProps<{ empireUuid?: string }>();
 
 	const { setProfits } = useEmpireProfits();
+	const { saveState } = useEmpireStateSave();
 
 	const internalEmpireUuid = ref(props.empireUuid || defaultEmpireUuid.value);
 
@@ -155,12 +157,7 @@
 			empireMaterialIOState(empire, combinedEmpireMaterialIO.value).then(
 				(data) => {
 					if (data && empire && run.isCurrent())
-						useQuery("PatchEmpireState", {
-							empireUuid: empire.uuid,
-							empireState: data,
-						})
-							.execute()
-							.catch(reportError);
+						saveState(empire.uuid, data);
 				}
 			);
 		}
