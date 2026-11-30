@@ -2,8 +2,7 @@
 
 Du nutzt es, wenn du deine nächste Basis suchst und die Optionen nebeneinander vergleichen willst. Sieht eine Zeile interessant aus und du bist angemeldet, macht **Als Plan öffnen** daraus einen Plan, den du in jedem Detail ändern kannst.
 
-> [!warning]
-> Basis-ROI ist in einer Testphase und hat noch keinen Eintrag in der Navigation. Öffne es unter [/base-roi](/base-roi).
+Logged in, you'll find **Base ROI** in the menu among the market tools, below **Resource ROI**. Logged out, it's in the top bar next to **Planet Search**.
 
 ## Erster Besuch {#first-visit}
 
@@ -37,7 +36,7 @@ Unten in den Einstellungen steht dasselbe: „Alle Zeilen nutzen das hier einges
 
 ## Zeilenarten {#row-kinds}
 
-- **Ressource**: eine Ressource auf einem Planeten, mit RIG, EXT oder COL und den Umweltmaterialien des Planeten in den Baukosten. PRUNplanner berechnet nur Planeten innerhalb von **Max. Sprünge (Planetenzeilen)** und Ressourcen mit einem täglichen [[extraction|Abbau]] über 0. Die Zeile zeigt „@ Planet · N Sprünge“, die [[jumps|Sprünge]] zum nächsten Marktplatz deiner Marktplatz-Präferenz, oder zu allen vier Marktplätzen, wenn du keine hast.
+- **Ressource**: eine Ressource auf einem Planeten, mit RIG, EXT oder COL und den Umweltmaterialien des Planeten in den Baukosten. PRUNplanner berechnet nur Planeten innerhalb von **Max. Sprünge (Planetenzeilen)** und Ressourcen mit einem täglichen [[extraction|Abbau]] über 0. The row shows "@ planet · N jumps", the [[jumps]] to the nearest exchange of your exchange preference, or of all four exchanges AI1, CI1, IC1 and NC1 if you have none. CI2 and NC2 don't count here: a preference that only uses them measures the jumps to the nearest of those four.
 - **Landwirtschaft**: ein FRM- oder ORC-Auftrag auf einem fruchtbaren Planeten, mit der Fruchtbarkeit des Planeten im Ertrag. Auch sie zeigt „@ Planet · N Sprünge“. Das Kästchen **Ressourcen** in **Zeilenarten** blendet diese Zeilen zusammen mit den Ressourcenzeilen ein oder aus.
 - **Auftrag**: ein Auftrag eines beliebigen anderen Produktionsgebäudes, auf dem Standardplaneten. Nutze **Auf einem Planeten testen** in den Details der Zeile, um ihn auf einem echten Planeten zu sehen.
 
@@ -116,13 +115,13 @@ Bleibt keine Zeile übrig, sagt die Tabelle „Keine Basis erfüllt diese Einste
 - Es folgt den Einstellungen und Limits der Tabelle.
 - Es zeigt die 7 meistgehandelten Linien und sagt, wie viele es noch gibt.
 
-Klick auf den Titel, um das Diagramm einzuklappen, und es bleibt eingeklappt. Mit der Suche kannst du tiefer einsteigen:
+Klick auf den Titel, um das Diagramm einzuklappen, und es bleibt eingeklappt. Search to drill in, the same way the table's search finds its rows:
 
 - eine Industrie (z. B. „Chemistry“) zeigt ihre Gebäude
 - ein Gebäude (z. B. „CHP“) zeigt seine Materialien
 - ein Material (z. B. „SC“) zeigt die Aufträge, die es herstellen
 
-Eine Suche, die nur ein Gebäude oder eine Industrie übrig lässt, steigt ebenfalls tiefer ein.
+When a ticker is both a building and a material, the chart shows the building. A search that names no industry, building or material exactly but leaves only one building or one industry drills in too.
 
 Jedes Verlaufsdiagramm hat oben rechts einen Zeitraum (**7T**, **30T** oder **90T**) und eine Zusammenfassung (**1T**, **3T** oder **7T** pro Punkt), wie die Diagramme im Spiel. Eine längere Zusammenfassung glättet das tägliche Rauschen. Deine Wahl gilt für alle diese Diagramme und wird gespeichert. Die Spalte **Profit, 30 Tage** der Tabelle zeigt immer 30 Tage.
 
@@ -141,9 +140,21 @@ Zeilen, die sich nie auszahlen oder keine Marktkapazität haben, werden nicht ge
 
 ## Suche und Tooltips {#search-and-tooltips}
 
-- Die Suche über der Tabelle filtert nach Industrie, Gebäude oder Output-Ticker.
+- The search above the table looks for an industry, a building or a material, in any case. When your search is exactly a material ticker, a building ticker or an industry (as the table shows it, like "Metallurgy" or "Extraction", or in full, like "resource extraction"), the table shows just those rows first:
+  - a material: every row that makes it, recipes and planet rows alike
+  - a building: that building's rows
+  - an industry: its rows, grouped by building (see below)
+  - a ticker that is a material and a building: both
+- Rows that only contain your search somewhere (in an industry, building or material) wait below a line like "12 more rows partially match "N"". Press **Show them** to add them under the exact rows, in a group of their own, so sorting a column orders each group but never mixes them. They fold away again when you change the search.
+- A search that names nothing exactly works as a plain filter: every row whose industry, building or output ticker contains it, e.g. "meta" for the Metallurgy rows.
+- If an exact search has no row that passes your settings, the table says so, e.g. "No base makes N with these settings." The line above the table still counts the rows each limit hides, so you can see which setting to loosen.
+- Example: "N" shows the COL rows on planets with nitrogen and any recipe that makes N. Manufacturing, NAB and the other rows that merely contain an "n" wait behind **Show them**.
 - Die Tabelle ordnet Zeilen nach Amortisation, die kürzeste zuerst, und bei gleicher Amortisation nach dem höheren täglichen Profit. Klick auf eine Spaltenüberschrift, um stattdessen danach zu sortieren (Material, Belegschaft und Profit, 30 Tage sortieren nicht). Die Tabelle zeigt 50 Zeilen pro Seite.
 - Fahr mit der Maus über eine Spaltenüberschrift, um zu sehen, was sie bedeutet, oder über eine Zahl für die Überschlagsrechnung dahinter.
+
+### Industry view {#industry-view}
+
+Search an industry, e.g. "Metallurgy", and the table answers "which building in this industry pays back best?". Each of its buildings gets a header with its ticker, name, number of rows and best break-even. The building with the shortest break-even comes first, and a column sort orders the rows inside each building. Click a header to fold that building away. Every building starts open, and the fold is not remembered. Planet rows (resources, farming) stay under their building. A page of 50 counts the headers too, and a building that continues onto the next page shows its header again.
 
 ## Details {#details}
 
