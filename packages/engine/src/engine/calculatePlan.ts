@@ -21,6 +21,7 @@ import {
 } from "./construction";
 import { calculateFinance } from "./finance";
 import { tracePriceBook } from "./trace";
+import { infrastructureBuildingNames } from "../calculations/infrastructureCalculations";
 
 // Types & Interfaces
 import type {
@@ -43,9 +44,10 @@ import type { IMaterialIO, IMaterialIOMinimal } from "../planCalculation.types";
  * @returns {IPlanCalculation} Plan result and overview
  */
 export function calculatePlan(
-	input: IPlanInput,
+	planInput: IPlanInput,
 	planContext: IPlanContext
 ): IPlanCalculation {
+	const input = withoutInfrastructureRows(planInput);
 	const { plan } = input;
 	const data = plan.plan_data;
 	const { trace } = planContext;
@@ -183,5 +185,32 @@ export function calculatePlan(
 			constructionMaterials,
 		},
 		overview,
+	};
+}
+
+/**
+ * Drops the core module, habs and storage from a plan's production
+ * buildings. They have no recipes and are counted as infrastructure, but
+ * plans saved by API clients or old imports can list them (#782).
+ * @author jplacht
+ *
+ * @param {IPlanInput} input Plan, empire and CX
+ * @returns {IPlanInput} The input, or a copy without those rows
+ */
+function withoutInfrastructureRows(input: IPlanInput): IPlanInput {
+	const isInfrastructure = (name: string): boolean =>
+		name === "CM" || infrastructureBuildingNames.includes(name);
+	const buildings = input.plan.plan_data.buildings;
+	if (!buildings.some((b) => isInfrastructure(b.name))) return input;
+
+	return {
+		...input,
+		plan: {
+			...input.plan,
+			plan_data: {
+				...input.plan.plan_data,
+				buildings: buildings.filter((b) => !isInfrastructure(b.name)),
+			},
+		},
 	};
 }
