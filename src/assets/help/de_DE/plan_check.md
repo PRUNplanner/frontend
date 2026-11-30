@@ -113,7 +113,7 @@ So passen die Zahlen zusammen, mit ausgedachten Zahlen. Ein Plan macht 2.000 ȼ 
 - **Ziel-Profit, ȼ/Tag** startet beim heutigen Profit, aufgerundet auf die nächsten 10.000.
 - Die Antwort lautet „{ticker} muss verkauft werden zu“ oder „{ticker} muss gekauft werden zu“ einem Preis. Kann kein Preis über 0 das Ziel erreichen, sagt sie, dass du diesen Profit nicht durch Ändern dieses Preises erreichen kannst.
 - **Planpreis heute** sowie Bid und Ask des Marktplatzes gerade jetzt stehen zum Vergleich da.
-- Sobald du das Material oder das Ziel änderst, siehst du auch den niedrigsten und höchsten Preis des Marktplatzes in den 30 Tagen bis zu seinem letzten Handelstag. Er nutzt die Tagestiefs und -hochs der Tage mit Handel, und bei allen Marktplätzen deckt er alle vier ab. Ein Hinweis warnt dich, wenn der nötige Preis über oder unter allem liegt, was in diesen 30 Tagen bezahlt wurde.
+- Sobald du das Material oder das Ziel änderst, siehst du auch den niedrigsten und höchsten Preis des Marktplatzes in den 30 Tagen bis zu seinem letzten Handelstag. It uses the daily lows and highs of the days with trades, and for all exchanges it covers AI1, CI1, IC1 and NC1, as Universe does. Ein Hinweis warnt dich, wenn der nötige Preis über oder unter allem liegt, was in diesen 30 Tagen bezahlt wurde.
 
 ## Pläne vergleichen {#compare}
 
