@@ -1,4 +1,4 @@
-Bevor du um einen Preis herum planst oder damit handelst, schau in der Marktforschung nach, ob dieser Preis normal ist, steigt oder fällt. Sie zeigt die Preisentwicklung und den aktuellen Markt eines Materials auf allen vier Marktplätzen.
+Bevor du um einen Preis herum planst oder damit handelst, schau in der Marktforschung nach, ob dieser Preis normal ist, steigt oder fällt. It shows the price history and the current market of one material on all six exchanges.
 
 ## Preisentwicklung {#history}
 
@@ -12,7 +12,7 @@ PRUNplanner baut die Entwicklung aus den täglichen Preisdaten auf, die [[fio|FI
 
 ## Kennzahlen {#kpis}
 
-Die Kacheln oben beschreiben das Material über alle vier Marktplätze ([[universe|Universe]]):
+The tiles at the top describe the material across AI1, CI1, IC1 and NC1, the four exchanges of [[universe|Universe]] (CI2 and NC2 aren't part of it):
 
 | Kachel                                                                   | Was sie zeigt                                                                                                                                                                                                                                                                                                    |
 | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -41,7 +41,7 @@ Der Gewichtete Trend zeigt „—“, wenn einer der vier Marktplätze in den le
 
 Hier siehst du einen Marktplatz als Kerzenchart (Eröffnung, Hoch, Tief, Schluss pro Zeitraum), mit den gehandelten Einheiten als Balken darunter.
 
-- **Marktplatz**: AI1 (Standard), CI1, IC1 oder NC1.
+- **Exchange**: AI1 (default), CI1, IC1, NC1, CI2 or NC2.
 - **Intervall**: **Täglich**, **Wöchentlich** (Wochen beginnen am Montag) oder **Monatlich**, in UTC.
 
 Ein Tag ohne Daten erscheint als flache Kerze beim letzten Schlusskurs mit Volumen 0, eine Lücke sieht also aus wie ein ruhiger Tag.

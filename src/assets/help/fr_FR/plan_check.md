@@ -113,7 +113,7 @@ Voici comment les chiffres s'articulent, avec des valeurs inventées. Un plan ra
 - **Bénéfice cible, ȼ/jour** démarre au bénéfice d'aujourd'hui, arrondi à la dizaine de milliers supérieure.
 - La réponse indique « {ticker} doit se vendre à » ou « {ticker} doit être acheté à » un prix. Quand aucun prix au-dessus de 0 ne peut atteindre la cible, elle indique que tu ne peux pas atteindre ce bénéfice en changeant ce prix.
 - **Prix du plan aujourd'hui** ainsi que le bid et l'ask actuels de l'échange s'affichent pour comparaison.
-- Dès que tu changes le matériau ou la cible, tu vois aussi le prix le plus bas et le plus haut de l'échange sur les 30 jours jusqu'à son dernier jour avec des transactions. Cela utilise les plus bas et plus hauts quotidiens des jours avec transactions, et pour tous les échanges, cela couvre les quatre. Une note t'avertit quand le prix qu'il te faudrait est au-dessus ou en dessous de tout ce qui a été payé sur ces 30 jours.
+- Dès que tu changes le matériau ou la cible, tu vois aussi le prix le plus bas et le plus haut de l'échange sur les 30 jours jusqu'à son dernier jour avec des transactions. It uses the daily lows and highs of the days with trades, and for all exchanges it covers AI1, CI1, IC1 and NC1, as Universe does. Une note t'avertit quand le prix qu'il te faudrait est au-dessus ou en dessous de tout ce qui a été payé sur ces 30 jours.
 
 ## Comparer les plans {#compare}
 

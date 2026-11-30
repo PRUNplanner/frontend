@@ -82,7 +82,7 @@ Ein Schlüssel mit **Nur lesen** reicht für Fragen und Was-wäre-wenn-Rechnunge
 
 ## URL-Builder {#url-builder}
 
-Der **URL-Builder** schreibt die Anfrage für dich. Wähle die **Daten** und das **Format** (CSV oder JSON, wo es beides gibt) und fülle dann die Eingaben aus, die der Endpunkt braucht. Das können **Imperium**, **Plan** oder **CX-Präferenz** (aus deinem Konto), **Planet** (eine natürliche ID wie OT-580b), **Material**, **Marktplatz** (AI1, CI1, IC1, NC1 oder UNIVERSE) oder **Tage** (letzter Tag, 7, 14 oder 31) sein.
+Der **URL-Builder** schreibt die Anfrage für dich. Wähle die **Daten** und das **Format** (CSV oder JSON, wo es beides gibt) und fülle dann die Eingaben aus, die der Endpunkt braucht. Those can be **Empire**, **Plan** or **CX preference** (from your account), **Planet** (a natural ID such as OT-580b), **Material**, **Exchange** (AI1, CI1, IC1, NC1, CI2, NC2 or UNIVERSE) or **Days** (last day, 7, 14 or 31).
 
 | Gruppe                                        | Daten                                                                                                                                                    |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |

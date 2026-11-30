@@ -82,7 +82,7 @@ Una clave de **Solo lectura** basta para preguntas e hipótesis; el asistente so
 
 ## Generador de URL {#url-builder}
 
-El **Generador de URL** escribe la petición por ti. Elige los **Datos** y el **Formato** (CSV o JSON, donde existen ambos) y luego rellena los datos que necesita el endpoint. Pueden ser **Imperio**, **Plan** o **Preferencia de CX** (de tu cuenta), **Planeta** (un ID natural como OT-580b), **Material**, **Bolsa** (AI1, CI1, IC1, NC1 o UNIVERSE) o **Días** (último día, 7, 14 o 31).
+El **Generador de URL** escribe la petición por ti. Elige los **Datos** y el **Formato** (CSV o JSON, donde existen ambos) y luego rellena los datos que necesita el endpoint. Those can be **Empire**, **Plan** or **CX preference** (from your account), **Planet** (a natural ID such as OT-580b), **Material**, **Exchange** (AI1, CI1, IC1, NC1, CI2, NC2 or UNIVERSE) or **Days** (last day, 7, 14 or 31).
 
 | Grupo                                      | Datos                                                                                                                                                                       |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

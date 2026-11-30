@@ -20,7 +20,7 @@ Pour en savoir plus : [Préférences d'échange](/help/exchanges#exchange-prefer
 ## 2. Définis ton échange principal avec un préréglage {#step-2}
 
 1. Ouvre **Toutes les planètes** dans la liste de gauche. Ses règles s'appliquent à chaque planète qui n'a pas les siennes.
-2. Dans le cadre **Prix d'échange**, choisis ton échange principal : AI1, CI1, IC1 ou NC1.
+2. In the **Exchange price** box, pick your home exchange: AI1, CI1, IC1, NC1, CI2 or NC2. CI2 and NC2 trade far less, so many materials have no price there.
 3. Clique sur un préréglage :
    - **Moyenne · VWAP 30j** achète et vend au [[vwap|VWAP]] sur 30 jours de cet échange, une moyenne stable de ce qui s'est échangé. [Ta première base](/help/guide_first_base#step-2) détaille un exemple de VWAP.
    - **Échange immédiat · achat à l'Ask, vente au Bid** achète à l'offre la moins chère et vend à l'acheteur le plus offrant à cet instant. C'est le prix d'un échange immédiat.

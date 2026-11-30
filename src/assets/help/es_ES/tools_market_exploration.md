@@ -1,4 +1,4 @@
-Antes de planificar en torno a un precio o de operar con él, consulta Exploración del mercado para ver si ese precio es normal, está subiendo o está bajando. Muestra el historial de precios y el mercado actual de un material en las cuatro bolsas.
+Antes de planificar en torno a un precio o de operar con él, consulta Exploración del mercado para ver si ese precio es normal, está subiendo o está bajando. It shows the price history and the current market of one material on all six exchanges.
 
 ## Historial de precios {#history}
 
@@ -12,7 +12,7 @@ PRUNplanner construye el historial a partir de los datos diarios de precios que 
 
 ## Cifras clave {#kpis}
 
-Los recuadros de arriba describen el material en las cuatro bolsas ([[universe|Universe]]):
+The tiles at the top describe the material across AI1, CI1, IC1 and NC1, the four exchanges of [[universe|Universe]] (CI2 and NC2 aren't part of it):
 
 | Recuadro                                                                    | Qué muestra                                                                                                                                                                                                                                                                                                  |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -41,7 +41,7 @@ Tendencia ponderada muestra «—» cuando alguna de las cuatro bolsas no tuvo o
 
 Aquí ves una bolsa como gráfico de velas (apertura, máximo, mínimo y cierre por periodo), con las unidades negociadas como barras debajo.
 
-- **Bolsa**: AI1 (por defecto), CI1, IC1 o NC1.
+- **Exchange**: AI1 (default), CI1, IC1, NC1, CI2 or NC2.
 - **Intervalo**: **Diario**, **Semanal** (las semanas empiezan el lunes) o **Mensual**, en UTC.
 
 Un día sin datos aparece como una vela plana en el último cierre con volumen 0, así que un hueco parece un día tranquilo.

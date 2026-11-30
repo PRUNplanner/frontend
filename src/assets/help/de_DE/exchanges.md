@@ -98,7 +98,9 @@ Ein VWAP-Beispiel mit ausgedachten Zahlen: An einem Tag werden 100 Einheiten fü
 
 Was die Basis mit deinen Plänen macht: Der VWAP ist ein Preis für beide Seiten, also bekommt ein Material mit derselben VWAP-Regel für Kauf und Verkauf denselben Kauf- und Verkaufspreis. Mit Ask für den Kauf und Bid für den Verkauf kauft ein Plan zum günstigsten Angebot und verkauft an die höchste Kauforder, und die Lücke zwischen beiden, der [[spread|Spread]], zeigt sich in seinem Profit.
 
-[[universe|Universe]] fasst alle vier Marktplätze zusammen und hat nur VWAP-Preise. PRUNplanner aktualisiert die Marktplatzpreise etwa alle 30 Minuten.
+[[Universe]] combines AI1, CI1, IC1 and NC1 and only has VWAP prices. CI2 and NC2 aren't part of it, so no Universe price changes because of them. PRUNplanner aktualisiert die Marktplatzpreise etwa alle 30 Minuten.
+
+CI2 (Arclight) and NC2 (Hubur) trade far less than the other four. In November 2026 only about 40 materials on CI2 and 70 on NC2 had a trade in the last 7 days. You can still price with them, and a material without a price there counts as 0 ȼ and is marked amber, as on any exchange: PRUNplanner doesn't take a price from another exchange.
 
 ## Eine Marktplatz-Regel setzen {#exchange-rule}
 
@@ -108,7 +110,7 @@ Das Feld **Marktplatzpreis** bei **Alle Planeten** und bei jedem Planeten setzt 
 - **Kauf und Verkauf getrennt**: ein eigener Marktplatz und eine eigene Basis pro Seite. Eine Seite kann **Nicht gesetzt** bleiben und fällt dann zur nächsten Stufe durch.
 - **Regel für alle Planeten nutzen** (nur Planeten): Der Planet folgt der Regel für alle Planeten, angezeigt als „Nutzt die Regel für alle Planeten: …“.
 
-Für jede Seite wählst du **Marktplatz für {side}** (AI1, CI1, IC1, NC1 oder Universe) und **Preisbasis für {side}** (VWAP 7D, VWAP 30D, Ask, Bid). Universe bietet nur die beiden VWAPs. Wenn du einen Planeten von der Regel für alle Planeten auf eine eigene umstellst, beginnt er mit der geerbten Wahl.
+For each side you choose **Exchange for {side}** (AI1, CI1, IC1, NC1, CI2, NC2 or Universe) and **Price basis for {side}** (VWAP 7D, VWAP 30D, Ask, Bid). Universe bietet nur die beiden VWAPs. Wenn du einen Planeten von der Regel für alle Planeten auf eine eigene umstellst, beginnt er mit der geerbten Wahl.
 
 ## Voreinstellungen {#presets}
 
@@ -182,9 +184,9 @@ EMPIRE;BUY;;RAT;45
 
 Jeder Material-[[ticker|Ticker]] in PRUNplanner öffnet eine Marktkarte. Fahr mit der Maus darüber (oder fokussier ihn mit der Tastatur), und die Karte erscheint. Auf einem Touchscreen oder in einem schmalen Fenster öffnet ein Tippen sie als Blatt von unten.
 
-Die Karte zeigt eine Zeile pro Marktplatz plus Universe, mit Ask, Bid, [[spread|Spread]], VWAP 7D und VWAP 30D, der Veränderung von 7D gegenüber 30D, einer 30-Tage-Preislinie und den pro Tag gehandelten Einheiten (30-Tage-Durchschnitt). Darunter fassen kurze Zeilen den Trend über die Marktplätze, die Orderbücher (angebotene und gesuchte Einheiten) und den Preisabstand zwischen den Marktplätzen zusammen. Wird ein Material auf allen vier Marktplätzen zusammen weniger als eine Einheit pro Tag gehandelt, markiert die Karte es als selten gehandelt.
+The card shows one row per exchange (AI1, CI1, IC1, NC1, CI2, NC2) plus Universe, with Ask, Bid, [[spread|Spread]], VWAP 7D and VWAP 30D, the change of 7D against 30D, a 30-day price line and the units traded per day (30-day average). Darunter fassen kurze Zeilen den Trend über die Marktplätze, die Orderbücher (angebotene und gesuchte Einheiten) und den Preisabstand zwischen den Marktplätzen zusammen. Those lines, like Universe, cover AI1, CI1, IC1 and NC1. If a material trades less than one unit per day on those four together, the card marks it as rarely traded.
 
-Gehört der Ticker zu einem Plan, einem Imperium oder einem Setup, zeigt die Karte auch, wie viel davon pro Tag gekauft oder verkauft wird, und den [[share-of-volume|Anteil am Tagesvolumen]]: Passt unter 10 %, Beobachten ab 10 %, Zu groß ab 50 %. Das sind dieselben Grenzen wie im [Plan-Check](/help/plan_check#market-check). Verkauft ein Plan zum Beispiel 60 Einheiten pro Tag und der Marktplatz hat in den letzten 30 Tagen 9.000 Einheiten gehandelt, sind das 300 pro Tag, und der Anteil des Plans ist 60 ÷ 300 = 20 %: Beobachten.
+Gehört der Ticker zu einem Plan, einem Imperium oder einem Setup, zeigt die Karte auch, wie viel davon pro Tag gekauft oder verkauft wird, und den [[share-of-volume|Anteil am Tagesvolumen]]: Passt unter 10 %, Beobachten ab 10 %, Zu groß ab 50 %. Das sind dieselben Grenzen wie im [Plan-Check](/help/plan_check#market-check). Where the card names the other exchanges at Watch or Too big, it looks at AI1, CI1, IC1 and NC1: on the thin CI2 and NC2 almost any plan would be Too big. Their own rows still show your share. Verkauft ein Plan zum Beispiel 60 Einheiten pro Tag und der Marktplatz hat in den letzten 30 Tagen 9.000 Einheiten gehandelt, sind das 300 pro Tag, und der Anteil des Plans ist 60 ÷ 300 = 20 %: Beobachten.
 
 - Klick auf den Ticker, um die Karte anzupinnen. Esc oder × schließt sie. In Material I/O eines Plans und im HQ Kalkulator öffnet ein Klick direkt die Details.
 - **Marktdetails →** öffnet eine Schublade mit Gewicht und Volumen des Materials, dem Datenstand, einer Tabelle pro Marktplatz (**Preise**, **Orderbücher**, **Volumen**), einem 30-Tage-Chart und **Marktgesundheit** (Breite, volumengewichteter Trend, Orderbuch-Balance, Preisnähe).

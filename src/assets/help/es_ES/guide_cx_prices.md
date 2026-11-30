@@ -20,7 +20,7 @@ Más información: [Preferencias de bolsa](/help/exchanges#exchange-preferences)
 ## 2. Define tu bolsa principal con un ajuste predefinido {#step-2}
 
 1. Abre **Todos los planetas** en la lista de la izquierda. Sus reglas se aplican a todos los planetas que no tienen reglas propias.
-2. En la casilla **Precio de bolsa**, elige tu bolsa principal: AI1, CI1, IC1 o NC1.
+2. In the **Exchange price** box, pick your home exchange: AI1, CI1, IC1, NC1, CI2 or NC2. CI2 and NC2 trade far less, so many materials have no price there.
 3. Haz clic en un ajuste predefinido:
    - **Media · VWAP 30D** compra y vende al [[vwap|VWAP]] de 30 días de esa bolsa, una media estable de lo que se ha negociado. [Tu primera base](/help/guide_first_base#step-2) trabaja con un ejemplo de VWAP.
    - **Operar ya · compra Ask, venta Bid** compra a la oferta más barata y vende al comprador que más paga ahora mismo. Es el precio de operar al instante.

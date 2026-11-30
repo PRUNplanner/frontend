@@ -20,7 +20,7 @@ Mehr dazu: [Marktplatz-Präferenzen](/help/exchanges#exchange-preferences), [Ver
 ## 2. Setz deinen Heimat-Marktplatz mit einer Voreinstellung {#step-2}
 
 1. Öffne **Alle Planeten** in der Liste links. Seine Regeln gelten für jeden Planeten, der keine eigenen hat.
-2. Wähl im Feld **Marktplatzpreis** deinen Heimat-Marktplatz: AI1, CI1, IC1 oder NC1.
+2. In the **Exchange price** box, pick your home exchange: AI1, CI1, IC1, NC1, CI2 or NC2. CI2 and NC2 trade far less, so many materials have no price there.
 3. Klick auf eine Voreinstellung:
    - **Durchschnitt · VWAP 30D** kauft und verkauft zum 30-Tage-[[vwap|VWAP]] dieses Marktplatzes, einem stabilen Durchschnitt dessen, was gehandelt wurde. [Deine erste Basis](/help/guide_first_base#step-2) rechnet ein VWAP-Beispiel durch.
    - **Sofort handeln · Kauf zum Ask, Verkauf zum Bid** kauft zum günstigsten Angebot und verkauft an den höchsten Käufer, und zwar jetzt. Das ist der Preis, wenn du sofort handelst.

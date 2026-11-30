@@ -98,7 +98,9 @@ Un ejemplo de VWAP con números inventados: un día se negocian 100 unidades por
 
 Lo que hace la base con tus planes: VWAP es un único precio para los dos lados, así que con la misma regla VWAP para comprar y vender un material recibe el mismo precio de compra y de venta. Con Ask para comprar y Bid para vender, un plan compra a la oferta más barata y vende a la orden de compra más alta, y la diferencia entre ambas, el [[spread|diferencial]], se nota en su beneficio.
 
-[[universe|Universe]] combina las cuatro bolsas y solo tiene precios VWAP. PRUNplanner actualiza los precios de bolsa más o menos cada 30 minutos.
+[[Universe]] combines AI1, CI1, IC1 and NC1 and only has VWAP prices. CI2 and NC2 aren't part of it, so no Universe price changes because of them. PRUNplanner actualiza los precios de bolsa más o menos cada 30 minutos.
+
+CI2 (Arclight) and NC2 (Hubur) trade far less than the other four. In November 2026 only about 40 materials on CI2 and 70 on NC2 had a trade in the last 7 days. You can still price with them, and a material without a price there counts as 0 ȼ and is marked amber, as on any exchange: PRUNplanner doesn't take a price from another exchange.
 
 ## Definir una regla de bolsa {#exchange-rule}
 
@@ -108,7 +110,7 @@ La casilla **Precio de bolsa** de **Todos los planetas** y de cada planeta defin
 - **Compra y venta por separado**: su propia bolsa y base para cada lado. Un lado puede quedarse **Sin definir**, y entonces pasa al siguiente nivel.
 - **Usar la regla de todos los planetas** (solo planetas): el planeta sigue la regla de todos los planetas, que se muestra como «Usa la regla de todos los planetas: …».
 
-Para cada lado eliges **Bolsa para {side}** (AI1, CI1, IC1, NC1 o Universe) y **Base de precio para {side}** (VWAP 7D, VWAP 30D, Ask, Bid). Universe solo ofrece los dos VWAP. Cuando cambias un planeta de la regla de todos los planetas a una propia, empieza con la elección que heredaba.
+For each side you choose **Exchange for {side}** (AI1, CI1, IC1, NC1, CI2, NC2 or Universe) and **Price basis for {side}** (VWAP 7D, VWAP 30D, Ask, Bid). Universe solo ofrece los dos VWAP. Cuando cambias un planeta de la regla de todos los planetas a una propia, empieza con la elección que heredaba.
 
 ## Ajustes predefinidos {#presets}
 
@@ -182,9 +184,9 @@ EMPIRE;BUY;;RAT;45
 
 Cada [[ticker|ticker]] de material en PRUNplanner abre una tarjeta de mercado. Pasa el ratón por encima (o dale el foco con el teclado) y aparece la tarjeta. En una pantalla táctil o una ventana estrecha, al tocarlo se abre como una hoja desde abajo.
 
-La tarjeta muestra una fila por bolsa más Universe, con Ask, Bid, [[spread|Diferencial]], VWAP 7D y VWAP 30D, la variación de 7D frente a 30D, una línea de precios de 30 días y las unidades negociadas por día (media de 30 días). Debajo, unas líneas breves cubren la tendencia entre bolsas, los libros de órdenes (unidades ofrecidas y pedidas) y lo separados que están los precios de las bolsas. Si un material se negocia menos de una unidad al día en las cuatro bolsas juntas, la tarjeta lo marca como poco negociado.
+The card shows one row per exchange (AI1, CI1, IC1, NC1, CI2, NC2) plus Universe, with Ask, Bid, [[spread|Spread]], VWAP 7D and VWAP 30D, the change of 7D against 30D, a 30-day price line and the units traded per day (30-day average). Debajo, unas líneas breves cubren la tendencia entre bolsas, los libros de órdenes (unidades ofrecidas y pedidas) y lo separados que están los precios de las bolsas. Those lines, like Universe, cover AI1, CI1, IC1 and NC1. If a material trades less than one unit per day on those four together, the card marks it as rarely traded.
 
-Cuando el ticker pertenece a un plan, un imperio o una configuración, la tarjeta también muestra cuánto material compra o vende al día y su [[share-of-volume|parte del volumen diario]]: Bien por debajo del 10 %, Vigilar desde el 10 %, Demasiado grande desde el 50 %. Son los mismos límites que en [Revisión del plan](/help/plan_check#market-check). Por ejemplo, si un plan vende 60 unidades al día y la bolsa negoció 9.000 unidades en los últimos 30 días, son 300 al día, y la parte del plan es 60 ÷ 300 = 20 %: Vigilar.
+Cuando el ticker pertenece a un plan, un imperio o una configuración, la tarjeta también muestra cuánto material compra o vende al día y su [[share-of-volume|parte del volumen diario]]: Bien por debajo del 10 %, Vigilar desde el 10 %, Demasiado grande desde el 50 %. Son los mismos límites que en [Revisión del plan](/help/plan_check#market-check). Where the card names the other exchanges at Watch or Too big, it looks at AI1, CI1, IC1 and NC1: on the thin CI2 and NC2 almost any plan would be Too big. Their own rows still show your share. Por ejemplo, si un plan vende 60 unidades al día y la bolsa negoció 9.000 unidades en los últimos 30 días, son 300 al día, y la parte del plan es 60 ÷ 300 = 20 %: Vigilar.
 
 - Haz clic en el ticker para fijar la tarjeta. Esc o × la cierran. En la E/S de materiales de un plan y en la Calculadora de HQ, un clic abre los detalles directamente.
 - **Detalles del mercado →** abre un panel con el peso y el volumen del material, la fecha de los datos, una tabla por bolsa (**Precios**, **Libros de órdenes**, **Volumen**), un gráfico de 30 días y **Salud del mercado** (amplitud, tendencia ponderada por volumen, equilibrio del libro de órdenes, cohesión de precios).

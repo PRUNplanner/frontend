@@ -82,7 +82,7 @@ Une clé en **Lecture seule** suffit pour les questions et les scénarios ; l'as
 
 ## Générateur d'URL {#url-builder}
 
-Le **Générateur d'URL** écrit la requête pour toi. Choisis les **Données** et le **Format** (CSV ou JSON, quand les deux existent), puis remplis les champs dont l'endpoint a besoin. Il peut s'agir de **Empire**, **Plan** ou **Préférence CX** (de ton compte), **Planète** (un ID naturel comme OT-580b), **Matériau**, **Échange** (AI1, CI1, IC1, NC1 ou UNIVERSE) ou **Jours** (dernier jour, 7, 14 ou 31).
+Le **Générateur d'URL** écrit la requête pour toi. Choisis les **Données** et le **Format** (CSV ou JSON, quand les deux existent), puis remplis les champs dont l'endpoint a besoin. Those can be **Empire**, **Plan** or **CX preference** (from your account), **Planet** (a natural ID such as OT-580b), **Material**, **Exchange** (AI1, CI1, IC1, NC1, CI2, NC2 or UNIVERSE) or **Days** (last day, 7, 14 or 31).
 
 | Groupe                                    | Données                                                                                                                                                                      |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

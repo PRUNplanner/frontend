@@ -113,7 +113,7 @@ Así encajan las cifras, con números inventados. Un plan gana 2.000 ȼ al día,
 - **Beneficio objetivo, ȼ/día** empieza con el beneficio de hoy, redondeado hacia arriba a la siguiente decena de millar.
 - La respuesta dice «{ticker} tiene que venderse a» o «{ticker} tiene que comprarse a» un precio. Cuando ningún precio por encima de 0 alcanza el objetivo, dice que no puedes llegar a ese beneficio cambiando este precio.
 - **Precio del plan hoy** y el bid y el ask actuales de la bolsa se muestran para comparar.
-- En cuanto cambias el material o el objetivo, también ves el precio más bajo y el más alto de la bolsa en los 30 días hasta su último día con operaciones. Usa los mínimos y máximos diarios de los días con operaciones, y para todas las bolsas cubre las cuatro. Una nota te avisa cuando el precio que necesitarías está por encima o por debajo de todo lo pagado en esos 30 días.
+- En cuanto cambias el material o el objetivo, también ves el precio más bajo y el más alto de la bolsa en los 30 días hasta su último día con operaciones. It uses the daily lows and highs of the days with trades, and for all exchanges it covers AI1, CI1, IC1 and NC1, as Universe does. Una nota te avisa cuando el precio que necesitarías está por encima o por debajo de todo lo pagado en esos 30 días.
 
 ## Comparar planes {#compare}
 
