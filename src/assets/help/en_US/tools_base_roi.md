@@ -2,8 +2,7 @@
 
 You'd use it when you're looking for your next base and want to compare the options side by side. When a row looks interesting and you're logged in, **Open as plan** turns it into a plan you can change in every detail.
 
-> [!warning]
-> Base ROI is in a test phase and has no entry in the navigation yet. Open it at [/base-roi](/base-roi).
+Logged in, you'll find **Base ROI** in the menu among the market tools, below **Resource ROI**. Logged out, it's in the top bar next to **Planet Search**.
 
 ## First visit {#first-visit}
 
@@ -116,13 +115,13 @@ Above the table, **Daily profit by industry** shows each industry's daily profit
 - It follows the table's settings and limits.
 - It shows the 7 most traded lines and says how many more there are.
 
-Click the title to collapse the chart, and it stays collapsed. Search to drill in:
+Click the title to collapse the chart, and it stays collapsed. Search to drill in, the same way the table's search finds its rows:
 
 - an industry (e.g. "Chemistry") shows its buildings
 - a building (e.g. "CHP") shows its materials
 - a material (e.g. "SC") shows the recipes that make it
 
-A search that leaves only one building or one industry drills in too.
+When a ticker is both a building and a material, the chart shows the building. A search that names no industry, building or material exactly but leaves only one building or one industry drills in too.
 
 Every history chart has a time range (**7D**, **30D** or **90D**) and an aggregation (**1D**, **3D** or **7D** per point) at its top right, like the game's charts. A longer aggregation averages out daily noise. Your choice applies to all of these charts and is remembered. The table's **Profit, 30 days** column always shows 30 days.
 
@@ -141,9 +140,21 @@ Rows that never pay off or have no market capacity aren't drawn, but the drawer 
 
 ## Search and tooltips {#search-and-tooltips}
 
-- The search above the table filters by industry, building or output ticker.
+- The search above the table looks for an industry, a building or a material, in any case. When your search is exactly a material ticker, a building ticker or an industry (as the table shows it, like "Metallurgy" or "Extraction", or in full, like "resource extraction"), the table shows just those rows first:
+  - a material: every row that makes it, recipes and planet rows alike
+  - a building: that building's rows
+  - an industry: its rows, grouped by building (see below)
+  - a ticker that is a material and a building: both
+- Rows that only contain your search somewhere (in an industry, building or material) wait below a line like "12 more rows partially match "N"". Press **Show them** to add them under the exact rows, in a group of their own, so sorting a column orders each group but never mixes them. They fold away again when you change the search.
+- A search that names nothing exactly works as a plain filter: every row whose industry, building or output ticker contains it, e.g. "meta" for the Metallurgy rows.
+- If an exact search has no row that passes your settings, the table says so, e.g. "No base makes N with these settings." The line above the table still counts the rows each limit hides, so you can see which setting to loosen.
+- Example: "N" shows the COL rows on planets with nitrogen and any recipe that makes N. Manufacturing, NAB and the other rows that merely contain an "n" wait behind **Show them**.
 - The table orders rows by break-even, shortest first, and among equal break-evens by the higher daily profit. Click a column header to sort by it instead (Material, Workforce and Profit, 30 days don't sort). The table shows 50 rows per page.
 - Hover a column header to see what it means, or a number for the napkin math behind it.
+
+### Industry view {#industry-view}
+
+Search an industry, e.g. "Metallurgy", and the table answers "which building in this industry pays back best?". Each of its buildings gets a header with its ticker, name, number of rows and best break-even. The building with the shortest break-even comes first, and a column sort orders the rows inside each building. Click a header to fold that building away. Every building starts open, and the fold is not remembered. Planet rows (resources, farming) stay under their building. A page of 50 counts the headers too, and a building that continues onto the next page shows its header again.
 
 ## Details {#details}
 

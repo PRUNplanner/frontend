@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { computed, h, ref } from "vue";
+import { computed, h, ref, shallowRef } from "vue";
 import { flushPromises } from "@vue/test-utils";
 import { createPinia } from "pinia";
 
 import BaseROIPage from "@/features/base_roi/components/BaseROIPage.vue";
 import BaseROISettingsPanel from "@/features/base_roi/components/BaseROISettingsPanel.vue";
+import BaseROITrendChart from "@/features/base_roi/components/BaseROITrendChart.vue";
 import { mountComponent } from "@/tests/mountComponent";
 import { memoryStorage } from "@/tests/memoryStorage";
 import { useUserStore } from "@/stores/userStore";
@@ -15,6 +16,17 @@ const state = vi.hoisted(() => ({ rows: [] as Record<string, unknown>[] }));
 vi.mock("@/features/base_roi/useBaseROI", () => ({
 	useBaseROI: () => ({
 		calculate,
+		// the search resolves against these buildings and materials
+		game: shallowRef({
+			buildings: new Map([
+				["CHP", { expertise: "CHEMISTRY" }],
+				["PP1", { expertise: "MANUFACTURING" }],
+				["RIG", { expertise: "RESOURCE_EXTRACTION" }],
+				["COL", { expertise: "RESOURCE_EXTRACTION" }],
+				["FRM", { expertise: "AGRICULTURE" }],
+			]),
+			materials: new Map(["BSE", "N", "NAB", "HCP"].map((t) => [t, {}])),
+		}),
 		tryOnPlanet: vi.fn(),
 		preferenceExchanges: () => ["AI1"],
 		rows: ref(state.rows),
@@ -49,8 +61,16 @@ vi.mock("@/features/exchanges/components/CXPreferenceSelector.vue", () =>
 vi.mock("@/features/base_roi/components/BaseROITable.vue", () => ({
 	default: {
 		name: "BaseROITable",
-		props: ["rows", "step", "cxUuid", "search"],
-		emits: ["update:settings", "update:search"],
+		props: [
+			"rows",
+			"step",
+			"cxUuid",
+			"search",
+			"exact",
+			"partialCount",
+			"showPartial",
+		],
+		emits: ["update:settings", "update:search", "update:showPartial"],
 		// the real table marks its rows by key, the page scrolls to them
 		render() {
 			return h("table", [
@@ -199,6 +219,76 @@ describe("BaseROIPage", () => {
 			keys(wrapper.findComponent({ name: "BaseROIChartDrawer" }))
 		).toEqual(["c"]);
 		expect(calculate).not.toHaveBeenCalled();
+	});
+
+	it("an exact hit shows its rows, the partial matches on request until the search changes", async () => {
+		state.rows = [
+			{
+				key: "col",
+				expertise: "RESOURCE_EXTRACTION",
+				building: "COL",
+				outputs: [{ ticker: "N" }],
+			},
+			{
+				key: "nab",
+				expertise: "CHEMISTRY",
+				building: "CHP",
+				outputs: [{ ticker: "NAB" }],
+			},
+			{
+				key: "hcp",
+				expertise: "AGRICULTURE",
+				building: "FRM",
+				outputs: [{ ticker: "HCP" }],
+			},
+		];
+		storage.setItem(
+			"prunplanner_base_roi",
+			JSON.stringify({ chartOpen: true })
+		);
+		const wrapper = await mountPage();
+		const table = wrapper.findComponent({ name: "BaseROITable" });
+		const keys = (c: { props: (n: string) => unknown }, p = "rows") =>
+			(c.props(p) as { key: string }[]).map((r) => r.key);
+		const search = async (q: string) => {
+			table.vm.$emit("update:search", q);
+			await flushPromises();
+		};
+
+		await search("n");
+		expect(table.props("exact")).toEqual({
+			material: "N",
+			building: null,
+			industry: null,
+		});
+		expect(keys(table)).toEqual(["col"]);
+		// NAB contains an n; FRM, HCP and agriculture don't
+		expect(table.props("partialCount")).toBe(1);
+		expect(keys(wrapper.findComponent(BaseROITrendChart), "shown")).toEqual(
+			["col"]
+		);
+
+		table.vm.$emit("update:showPartial", true);
+		await flushPromises();
+		expect(keys(table)).toEqual(["col", "nab"]);
+		expect(
+			keys(wrapper.findComponent({ name: "BaseROIChartDrawer" }))
+		).toEqual(["col", "nab"]);
+
+		// a new search folds them again
+		await search("N ");
+		expect(table.props("showPartial")).toBe(false);
+		expect(keys(table)).toEqual(["col"]);
+
+		await search("Chemistry");
+		expect(table.props("exact")).toMatchObject({ industry: "CHEMISTRY" });
+		expect(keys(table)).toEqual(["nab"]);
+
+		// no exact hit: substring, nothing offered
+		await search("h");
+		expect(table.props("exact")).toBeNull();
+		expect(keys(table)).toEqual(["nab", "hcp"]);
+		expect(table.props("partialCount")).toBe(0);
 	});
 
 	it("logged out: Universe 30D prices instead of the CX selector", async () => {

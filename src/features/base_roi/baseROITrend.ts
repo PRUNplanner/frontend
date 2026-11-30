@@ -2,7 +2,10 @@
 import { recipeLabel } from "@/features/base_roi/baseROIDetail.util";
 
 // Types & Interfaces
-import type { IBaseROIRow } from "@/features/base_roi/baseROI.types";
+import type {
+	IBaseROIExact,
+	IBaseROIRow,
+} from "@/features/base_roi/baseROI.types";
 
 /** what the lines of the trend chart are */
 export type BaseROITrendLevel = "industry" | "building" | "product" | "recipe";
@@ -70,20 +73,20 @@ function mergePlanets(
 }
 
 /**
- * The level the search drills into: an exact building, product or
- * industry first; else, when every searched row shares a building or an
- * industry, that one; else the industries.
+ * The level the search drills into: its exact building, material or
+ * industry first (see resolveSearch); else, when every searched row
+ * shares a building or an industry, that one; else the industries.
  */
 function drill(
 	rows: IBaseROIRow[],
-	query: string
+	query: string,
+	exact: IBaseROIExact | null
 ): {
 	level: BaseROITrendLevel;
 	focus: string | null;
 	rows: IBaseROIRow[];
 	group: (r: IBaseROIRow) => string;
 } {
-	const q = query.trim().toLowerCase();
 	const byBuilding = (b: string) => ({
 		level: "product" as const,
 		focus: b,
@@ -97,29 +100,22 @@ function drill(
 		group: (r: IBaseROIRow) => r.building,
 	});
 
-	if (q) {
-		const building = rows.find((r) => r.building.toLowerCase() === q);
-		if (building) return byBuilding(building.building);
-		const product = rows
-			.flatMap((r) => r.outputs)
-			.find((o) => o.ticker.toLowerCase() === q);
-		if (product)
-			return {
-				level: "recipe",
-				focus: product.ticker,
-				rows: rows.filter((r) =>
-					r.outputs.some((o) => o.ticker === product.ticker)
-				),
-				group: (r) =>
-					r.kind === "recipe"
-						? `${r.building}: ${recipeLabel(r)}`
-						: `${r.building}: ${tickers(r)}`,
-			};
-		const expertise = rows.find((r) => {
-			const e = r.expertise?.toLowerCase();
-			return !!e && (e === q || e.replaceAll("_", " ") === q);
-		});
-		if (expertise) return byIndustry(expertise.expertise!);
+	if (exact?.building) return byBuilding(exact.building);
+	const material = exact?.material;
+	if (material)
+		return {
+			level: "recipe",
+			focus: material,
+			rows: rows.filter((r) =>
+				r.outputs.some((o) => o.ticker === material)
+			),
+			group: (r) =>
+				r.kind === "recipe"
+					? `${r.building}: ${recipeLabel(r)}`
+					: `${r.building}: ${tickers(r)}`,
+		};
+	if (exact?.industry) return byIndustry(exact.industry);
+	if (query.trim()) {
 		// a partial search that still names one building or industry
 		if (rows.length && rows.every((r) => r.building === rows[0].building))
 			return byBuilding(rows[0].building);
@@ -147,6 +143,7 @@ function drill(
  * @param {IBaseROIRow[]} rows Shown rows, already searched
  * @param {Map<string, number[]>} profits Daily profit per row key
  * @param {string} query The search text
+ * @param {IBaseROIExact | null} exact Exact hits of the search
  * @param {number} [max] Lines at most
  * @returns {IBaseROITrend} Level, focus and lines, heaviest first
  */
@@ -154,9 +151,10 @@ export function profitTrend(
 	rows: IBaseROIRow[],
 	profits: Map<string, number[]>,
 	query: string,
+	exact: IBaseROIExact | null,
 	max: number = 7
 ): IBaseROITrend {
-	const { level, focus, rows: picked, group } = drill(rows, query);
+	const { level, focus, rows: picked, group } = drill(rows, query, exact);
 	const groups = new Map<string, { sums: number[]; weight: number }>();
 	for (const e of mergePlanets(picked, profits)) {
 		if (e.weight <= 0) continue;

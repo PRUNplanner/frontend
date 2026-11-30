@@ -37,6 +37,7 @@
 	import type { BaseROISettings } from "@/features/base_roi/baseROI.schemas";
 	import type {
 		BaseROIStep,
+		IBaseROIExact,
 		IBaseROIHidden,
 		IBaseROIStaffing,
 		IBaseROIRow,
@@ -46,6 +47,7 @@
 
 	// UI
 	import {
+		PButton,
 		PDataTable,
 		PInput,
 		PPopover,
@@ -60,6 +62,10 @@
 	});
 	/** filters the rows by industry, building or product, in the page */
 	const search = defineModel<string>("search", { required: true });
+	/** the partial matches of an exact search are shown too */
+	const showPartial = defineModel<boolean>("showPartial", {
+		required: true,
+	});
 
 	const {
 		rows,
@@ -75,8 +81,10 @@
 		active = null,
 		tryOnPlanet,
 		cxUuid,
+		exact = null,
+		partialCount = 0,
 	} = defineProps<{
-		/** filtered and sorted */
+		/** filtered and sorted; the partial matches of an exact search last, see partialCount */
 		rows: IBaseROIRow[];
 		hidden: IBaseROIHidden;
 		step: BaseROIStep;
@@ -92,7 +100,48 @@
 		active?: string | null;
 		tryOnPlanet: (row: IBaseROIRow, planet: string) => Promise<IBaseROIRow>;
 		cxUuid: string | undefined;
+		/** what the search names exactly, see resolveSearch */
+		exact?: IBaseROIExact | null;
+		/** rows that only partially match an exact search */
+		partialCount?: number;
 	}>();
+
+	// an exact industry: one group per building; partial matches shown in
+	// the flat view: a group of their own below the exact rows, so the sort
+	// doesn't mix them in
+	// stable functions: a new one would fold every group open and go back
+	// to page 1, so new rows (a setting, the staffing load) keep the view
+	const partialKeys = computed(() =>
+		exact && showPartial.value && partialCount
+			? new Set(rows.slice(rows.length - partialCount).map((r) => r.key))
+			: null
+	);
+	const byBuildingGroup = (r: IBaseROIRow) => r.building;
+	const byMatchGroup = (r: IBaseROIRow) =>
+		partialKeys.value?.has(r.key) ? "partial" : "exact";
+	const groupBy = computed(() => {
+		if (exact?.industry && !exact.building && !exact.material)
+			return byBuildingGroup;
+		return partialKeys.value ? byMatchGroup : undefined;
+	});
+	const byBuilding = computed(() => !!exact?.industry);
+	const bestBreakEven = (list: IBaseROIRow[]) =>
+		Math.min(...list.map((r) => r.metrics.breakEven));
+	const emptyText = computed(() => {
+		if (exact?.material)
+			return t("base_roi.table.empty_material", {
+				ticker: exact.material,
+			});
+		if (exact?.building)
+			return t("base_roi.table.empty_building", {
+				building: exact.building,
+			});
+		if (exact?.industry)
+			return t("base_roi.table.empty_industry", {
+				industry: t(`base_roi.industry.${exact.industry}`),
+			});
+		return t("base_roi.table.empty");
+	});
 
 	const expanded = ref<(string | number)[]>([]);
 
@@ -412,6 +461,21 @@
 				v-model:hidden-columns="hiddenColumns"
 				class="ml-auto" />
 		</div>
+		<p
+			v-if="exact && partialCount && !showPartial"
+			data-partial
+			class="flex flex-row flex-wrap items-center gap-2 text-sm text-muted">
+			{{
+				t(
+					"base_roi.table.partial",
+					{ n: partialCount, q: search.trim() },
+					partialCount
+				)
+			}}
+			<PButton size="sm" type="secondary" @click="showPartial = true">
+				{{ t("base_roi.table.show_partial") }}
+			</PButton>
+		</p>
 
 		<!-- part of the page: it grows with its rows, the page scrolls -->
 		<div class="flex flex-col">
@@ -438,7 +502,43 @@
 					dense
 					:min-width="tableWidth"
 					:page-size="50"
+					:group-by="groupBy"
 					pagination-top>
+					<template #group="{ group, rows: groupRows }">
+						<span
+							class="flex flex-row flex-wrap items-baseline gap-x-2">
+							<template v-if="byBuilding">
+								<span>{{ group }}</span>
+								<span class="font-normal">{{
+									t(`game.building.${group}`)
+								}}</span>
+							</template>
+							<span v-else>{{
+								t(`base_roi.table.group_${group}`, {
+									q: search.trim(),
+								})
+							}}</span>
+							<span class="text-xs font-normal text-muted">
+								{{
+									t(
+										"base_roi.table.group_rows",
+										{ n: groupRows.length },
+										groupRows.length
+									)
+								}}
+								·
+								{{
+									Number.isFinite(bestBreakEven(groupRows))
+										? t("base_roi.table.group_best", {
+												days: days(
+													bestBreakEven(groupRows)
+												),
+											})
+										: t("base_roi.table.group_never")
+								}}
+							</span>
+						</span>
+					</template>
 					<template #header-daily_profit>
 						<span class="flex flex-col leading-tight">
 							{{ t("base_roi.columns.daily_profit") }}
@@ -768,7 +868,7 @@
 					</template>
 					<template #empty>
 						<p class="py-6 text-center text-muted">
-							{{ t("base_roi.table.empty") }}
+							{{ emptyText }}
 						</p>
 					</template>
 				</PDataTable>

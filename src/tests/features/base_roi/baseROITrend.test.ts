@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 // Unit
 import { profitTrend } from "@/features/base_roi/baseROITrend";
+import { resolveSearch } from "@/features/base_roi/baseROIMetrics";
 
 // Types & Interfaces
 import type { IBaseROIRow } from "@/features/base_roi/baseROI.types";
@@ -112,13 +113,36 @@ const PROFITS = new Map<string, number[]>([
 	["f@b", [300, 500]],
 	["dead", [999, 999]],
 ]);
+/** game data with the rows' buildings and materials, for the resolver */
+const GAME = {
+	buildings: new Map(
+		ROWS.map((r) => [r.building, { expertise: r.expertise }])
+	),
+	materials: new Map(
+		ROWS.flatMap((r) => r.outputs).map((o) => [o.ticker, {}])
+	),
+} as unknown as Parameters<typeof resolveSearch>[1];
+/** the chart as the page calls it: the search resolved against the game data */
+const trend = (
+	rows: IBaseROIRow[],
+	profits: Map<string, number[]>,
+	query: string,
+	max?: number
+) =>
+	profitTrend(
+		rows,
+		profits,
+		query,
+		resolveSearch(query, GAME, (e) => e),
+		max
+	);
 const keys = (t: ReturnType<typeof profitTrend>) => t.lines.map((l) => l.key);
 const line = (t: ReturnType<typeof profitTrend>, key: string) =>
 	t.lines.find((l) => l.key === key)!;
 
 describe("profitTrend", () => {
 	it("no search: one line per industry, weighted by traded volume, heaviest first", () => {
-		const t = profitTrend(ROWS, PROFITS, "");
+		const t = trend(ROWS, PROFITS, "");
 		expect(t.level).toBe("industry");
 		expect(t.focus).toBeNull();
 		expect(keys(t)).toEqual([
@@ -134,7 +158,7 @@ describe("profitTrend", () => {
 	});
 
 	it("an industry searched: its buildings", () => {
-		const t = profitTrend(ROWS, PROFITS, "chemistry");
+		const t = trend(ROWS, PROFITS, "chemistry");
 		expect(t.level).toBe("building");
 		expect(t.focus).toBe("CHEMISTRY");
 		expect(keys(t)).toEqual(["CHP", "TNP"]);
@@ -143,33 +167,42 @@ describe("profitTrend", () => {
 			(600 * 30 + 200 * 10) / 40,
 		]);
 		// the spaced name works too
-		expect(profitTrend(ROWS, PROFITS, "food industries").focus).toBe(
+		expect(trend(ROWS, PROFITS, "food industries").focus).toBe(
 			"FOOD_INDUSTRIES"
 		);
 	});
 
 	it("a building searched: its products; a product: its recipes", () => {
-		const b = profitTrend(ROWS, PROFITS, "chp");
+		const b = trend(ROWS, PROFITS, "chp");
 		expect(b.level).toBe("product");
 		expect(b.focus).toBe("CHP");
 		expect(keys(b)).toEqual(["SC", "CA"]);
 
-		const p = profitTrend(ROWS, PROFITS, "rat");
+		const p = trend(ROWS, PROFITS, "rat");
 		expect(p.level).toBe("recipe");
 		expect(p.focus).toBe("RAT");
 		expect(p.lines).toHaveLength(2);
 		expect(p.lines.every((l) => l.key.startsWith("FP: "))).toBe(true);
 	});
 
+	it("an exact hit drills to it like the table, even with its partial matches shown", () => {
+		// "rat": the RAT rows, though the FP and CHEMISTRY rows are shown too
+		const t = trend(ROWS, PROFITS, "RAT");
+		expect(t.level).toBe("recipe");
+		expect(t.focus).toBe("RAT");
+		// no exact hit: the rows the table shows decide
+		expect(profitTrend(ROWS, PROFITS, "rat", null).level).toBe("industry");
+	});
+
 	it("a partial search naming one industry drills into it", () => {
 		const searched = ROWS.filter((r) => r.expertise === "CHEMISTRY");
-		expect(profitTrend(searched, PROFITS, "chem").level).toBe("building");
+		expect(trend(searched, PROFITS, "chem").level).toBe("building");
 		const one = ROWS.filter((r) => r.building === "CHP");
-		expect(profitTrend(one, PROFITS, "ch").level).toBe("product");
+		expect(trend(one, PROFITS, "ch").level).toBe("product");
 	});
 
 	it("a product made on planets: one line per building and product", () => {
-		const t = profitTrend(ROWS, PROFITS, "F");
+		const t = trend(ROWS, PROFITS, "F");
 		expect(t.level).toBe("recipe");
 		expect(keys(t)).toEqual(["COL: F"]);
 		expect(line(t, "COL: F").values).toEqual([200, 300]);
@@ -192,18 +225,18 @@ describe("profitTrend", () => {
 			["x", [1, 2]],
 			["y", [3, 4]],
 		]);
-		const top = profitTrend(loose, profits, "");
+		const top = trend(loose, profits, "");
 		expect(keys(top)).toEqual([""]);
 		// two buildings, no industry: stays at the top level
-		expect(profitTrend(loose, profits, "zz").level).toBe("industry");
+		expect(trend(loose, profits, "zz").level).toBe("industry");
 	});
 
 	it("caps the lines and counts the rest; no rows or no prices, no lines", () => {
-		const t = profitTrend(ROWS, PROFITS, "", 2);
+		const t = trend(ROWS, PROFITS, "", 2);
 		expect(t.lines).toHaveLength(2);
 		expect(t.more).toBe(1);
-		expect(profitTrend([], PROFITS, "").lines).toEqual([]);
-		expect(profitTrend(ROWS, new Map(), "").lines).toEqual([]);
+		expect(trend([], PROFITS, "").lines).toEqual([]);
+		expect(trend(ROWS, new Map(), "").lines).toEqual([]);
 	});
 
 	it("planet rows of one recipe: the mean of the best 3 planets by daily profit", () => {
@@ -220,6 +253,6 @@ describe("profitTrend", () => {
 			planets.map((r, i) => [r.key, [[10, 40, 20, 30][i]]])
 		);
 		// 40, 30 and 20 count; the 10 planet is left out
-		expect(profitTrend(planets, profits, "").lines[0].values).toEqual([30]);
+		expect(trend(planets, profits, "").lines[0].values).toEqual([30]);
 	});
 });

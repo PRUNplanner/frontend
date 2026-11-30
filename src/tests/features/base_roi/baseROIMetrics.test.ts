@@ -6,8 +6,9 @@ import {
 	calculateMetrics,
 	filterRows,
 	hqStepCost,
-	matchesSearch,
 	rampBreakEven,
+	resolveSearch,
+	searchRows,
 	volatilityScenarios,
 } from "@/features/base_roi/baseROIMetrics";
 import { defaultBaseROISettings } from "@/features/base_roi/useBaseROISettings";
@@ -451,22 +452,122 @@ describe("baseROIMetrics", () => {
 		});
 	});
 
-	it("search matches industry, building and product, any case", () => {
-		const row = rowInput({
-			building: "EXT",
-			expertise: "RESOURCE_EXTRACTION",
-			outputs: [{ ticker: "GAL", amount: 1, traded: 1, exchange: "AI1" }],
+	it("resolveSearch: exact ticker, building or industry from the game data, any case", () => {
+		const game = {
+			materials: new Map([
+				["N", {}],
+				["CHP", {}],
+			]),
+			buildings: new Map([
+				["CHP", { expertise: "CHEMISTRY" }],
+				["SME", { expertise: "METALLURGY" }],
+				["COL", { expertise: "RESOURCE_EXTRACTION" }],
+				["CM", { expertise: null }],
+			]),
+		} as unknown as Parameters<typeof resolveSearch>[1];
+		const label = (e: string) =>
+			({ METALLURGY: "Metallurgy", RESOURCE_EXTRACTION: "Extraction" })[
+				e
+			] ?? e;
+		const r = (q: string) => resolveSearch(q, game, label);
+
+		expect(r(" n ")).toEqual({
+			material: "N",
+			building: null,
+			industry: null,
 		});
-		expect(matchesSearch(row, "")).toBe(true);
-		expect(matchesSearch(row, "  ")).toBe(true);
-		expect(matchesSearch(row, "resource extraction")).toBe(true);
-		expect(matchesSearch(row, "RESOURCE_EXT")).toBe(true);
-		expect(matchesSearch(row, "ext")).toBe(true);
-		expect(matchesSearch(row, " gal ")).toBe(true);
-		expect(matchesSearch(row, "chem")).toBe(false);
+		expect(r("sme")).toEqual({
+			material: null,
+			building: "SME",
+			industry: null,
+		});
+		// a ticker that is a building and a material: both
+		expect(r("CHP")).toEqual({
+			material: "CHP",
+			building: "CHP",
+			industry: null,
+		});
+		// stored, spaced or shown, any case
+		for (const q of ["METALLURGY", "metallurgy", "Metallurgy"])
+			expect(r(q)?.industry).toBe("METALLURGY");
+		expect(r("resource extraction")?.industry).toBe("RESOURCE_EXTRACTION");
+		expect(r("extraction")?.industry).toBe("RESOURCE_EXTRACTION");
+		expect(r("steel")).toBeNull();
+		expect(r("meta")).toBeNull();
+		expect(r("  ")).toBeNull();
+	});
+
+	it("searchRows: exact rows first, the partial matches apart; no exact hit, substring", () => {
+		const out = (ticker: string) => ({
+			ticker,
+			amount: 1,
+			traded: 1,
+			exchange: "AI1",
+		});
+		const rows = [
+			rowInput({
+				key: "col",
+				building: "COL",
+				expertise: "RESOURCE_EXTRACTION",
+				outputs: [out("N")],
+			}),
+			rowInput({
+				key: "nab",
+				building: "CHP",
+				expertise: "CHEMISTRY",
+				outputs: [out("NAB")],
+			}),
+			rowInput({
+				key: "pp1",
+				building: "PP1",
+				expertise: "MANUFACTURING",
+				outputs: [out("RAT")],
+			}),
+			rowInput({
+				key: "loose",
+				building: "XYZ",
+				expertise: null,
+				outputs: [out("ABC")],
+			}),
+		] as unknown as IBaseROIRow[];
+		const keys = (l: IBaseROIRow[]) => l.map((x) => x.key);
+		const none = { material: null, building: null, industry: null };
+
+		const n = searchRows(rows, { ...none, material: "N" }, "n");
+		expect(keys(n.rows)).toEqual(["col"]);
+		// NAB, Manufacturing, EXTRACTION contain an n
+		expect(keys(n.partial)).toEqual(["nab", "pp1"]);
+		// a row without an industry never matches a missing one
 		expect(
-			matchesSearch({ ...row, expertise: null, outputs: [] }, "res")
-		).toBe(false);
+			keys(searchRows(rows, { ...none, building: "CHP" }, "chp").rows)
+		).toEqual(["nab"]);
+		expect(
+			keys(
+				searchRows(
+					rows,
+					{ ...none, industry: "CHEMISTRY" },
+					"chemistry"
+				).rows
+			)
+		).toEqual(["nab"]);
+		// union
+		expect(
+			keys(
+				searchRows(
+					rows,
+					{ material: "N", building: "PP1", industry: null },
+					"x"
+				).rows
+			)
+		).toEqual(["col", "pp1"]);
+
+		const partial = searchRows(rows, null, " RESOURCE_EXT ");
+		expect(keys(partial.rows)).toEqual(["col"]);
+		expect(partial.partial).toEqual([]);
+		expect(
+			keys(searchRows(rows, null, "resource extraction").rows)
+		).toEqual(["col"]);
+		expect(searchRows(rows, null, "  ").rows).toBe(rows);
 	});
 
 	it("edge cases: manual limit met, no outputs, zero output, free base, unknown HQ level", () => {

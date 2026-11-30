@@ -7,8 +7,8 @@ recipe on a standard planet. Rows use the static layouts of
 CX, plus expert ramp, stock buffer, HQ add-on, logistics and market limits,
 volatility scenarios and a 90-day profit history.
 
-**Used by.** `views/tools/BaseROIView.vue` (`/base-roi`, test phase: no nav
-entry). No login needed: logged out, prices are Universe 30D and "Open as
+**Used by.** `views/tools/BaseROIView.vue` (`/base-roi`, nav entry in the
+Market group; logged out, a link in `HomepageHeader`). No login needed: logged out, prices are Universe 30D and "Open as
 plan" is hidden.
 
 ## Key files
@@ -20,7 +20,10 @@ plan" is hidden.
   `tryOnPlanet`.
 - Pure modules: `baseROIRows.ts` (candidates, engine pass, buffer adds
   STO/STA and drops buildings while over area), `baseROIMetrics.ts` (costs,
-  `rampBreakEven`, limits, `filterRows`), `baseROIHistory.ts`,
+  `rampBreakEven`, limits, `filterRows`, the search: `resolveSearch` finds
+  an exact material, building or industry in the game data, `searchRows`
+  splits exact rows from partial matches; an exact industry groups the
+  table by building through `PDataTable`'s `groupBy`), `baseROIHistory.ts`,
   `baseROIPopulation.ts` (`baseStaffing` from `GetMultiplePlanetPOPR`; a
   missing report limits nothing), `baseROITrend.ts` (trend chart, at most 7
   lines, a planet recipe as the mean of its best 3 planets; collapsed it

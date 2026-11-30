@@ -139,13 +139,14 @@ describe("HomepageHeader", () => {
 	});
 
 	it.each([
-		["homepage", 7],
-		["market", 7],
-		["search", 7],
-		["request-password-reset", 7],
-		["password-reset", 7],
-		["help", 7],
-		["help-article", 7],
+		["homepage", 8],
+		["market", 8],
+		["search", 8],
+		["base-roi", 8],
+		["request-password-reset", 8],
+		["password-reset", 8],
+		["help", 8],
+		["help-article", 8],
 		["shared-plan", 0],
 	])("on %s shows %i section links", async (name, links) => {
 		route.name = name;
@@ -186,6 +187,28 @@ describe("HomepageHeader", () => {
 		expect(trackEvent).toHaveBeenCalledWith("landing:planet_search_click", {
 			target: "header",
 		});
+	});
+
+	it("links Base ROI after Planet Search, in the menu too", async () => {
+		const { wrapper } = await mountComponent(HomepageHeader);
+		const items = wrapper
+			.find("nav")
+			.findAll("a")
+			.map((a) => a.text());
+		expect(items.indexOf("homepage.navigation.base_roi")).toBe(
+			items.indexOf("homepage.navigation.planet_search") + 1
+		);
+		expect(
+			wrapper
+				.findAllComponents(RouterLinkStub)
+				.filter((l) => l.props("to") === "/base-roi")
+		).toHaveLength(1);
+		await wrapper.find("[data-menu]").trigger("click");
+		expect(
+			wrapper
+				.findAllComponents(RouterLinkStub)
+				.filter((l) => l.props("to") === "/base-roi")
+		).toHaveLength(2);
 	});
 
 	it("links the help centre, marked on its pages", async () => {
@@ -244,6 +267,7 @@ describe("HomepageHeader", () => {
 			expect(menu.findAll("a").map((a) => a.text())).toEqual([
 				"homepage.navigation.planet_search",
 				"homepage.navigation.market",
+				"homepage.navigation.base_roi",
 				"homepage.navigation.how",
 				"homepage.navigation.features",
 				"homepage.navigation.all_tools",

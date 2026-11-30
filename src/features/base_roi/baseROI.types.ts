@@ -190,3 +190,10 @@ export type IBaseROISeries = Record<
 /** where a calculation is; "error" when a request failed */
 export type BaseROIStep =
 	"idle" | "game" | "planets" | "recipes" | "calculating" | "done" | "error";
+
+/** what a search names exactly in the game data, see resolveSearch */
+export interface IBaseROIExact {
+	material: string | null;
+	building: string | null;
+	industry: BuildingExpertise | null;
+}
