@@ -20,7 +20,15 @@ import type {
 } from "@prunplanner/engine";
 import type { IMarketCheck } from "@/features/cx/marketCheck.types";
 
-const CXS: EXCHANGES_TYPE[] = ["AI1", "CI1", "IC1", "NC1", "UNIVERSE"];
+const CXS: EXCHANGES_TYPE[] = [
+	"AI1",
+	"CI1",
+	"IC1",
+	"NC1",
+	"CI2",
+	"NC2",
+	"UNIVERSE",
+];
 
 const row = (
 	o: IMaterialExchangeOverview,
@@ -45,7 +53,7 @@ const check = (over: Partial<IMarketCheck> = {}): IMarketCheck => ({
 
 describe("materialMarket.util", () => {
 	describe("marketRows", () => {
-		it("lists the four exchanges in fixed order, then Universe", () => {
+		it("lists the six exchanges in fixed order, then Universe", () => {
 			expect(marketRows(makeOverview()).map((r) => r.cx)).toEqual(CXS);
 		});
 
@@ -85,6 +93,8 @@ describe("materialMarket.util", () => {
 					CI1: "STALE",
 					IC1: "ACTIVE",
 					NC1: "ACTIVE",
+					CI2: "INACTIVE",
+					NC2: "ACTIVE",
 					UNIVERSE: "ACTIVE",
 				},
 			});
@@ -92,6 +102,8 @@ describe("materialMarket.util", () => {
 				"INACTIVE",
 				"STALE",
 				null,
+				null,
+				"INACTIVE",
 				null,
 				null,
 			]);
@@ -110,6 +122,8 @@ describe("materialMarket.util", () => {
 						significance: "HIGHLY-SIGNIFICANT",
 						percentChange: -0.06,
 					},
+					CI2: { significance: "SIGNIFICANT", percentChange: 0.04 },
+					NC2: { significance: "STABLE", percentChange: 0 },
 					UNIVERSE: { significance: "STABLE", percentChange: NaN },
 				},
 			});
@@ -120,6 +134,8 @@ describe("materialMarket.util", () => {
 				[1, "▼"],
 				[2, "▲▲"],
 				[2, "▼▼"],
+				[1, "▲"],
+				[0, "■"],
 				[0, "■"],
 			]);
 		});
@@ -288,6 +304,28 @@ describe("materialMarket.util", () => {
 				key: "material_tile.card.others.too_big",
 				params: { list: "NC1" },
 			});
+		});
+
+		it("leaves the thin CI2 and NC2 out of the cross-exchange verdict", () => {
+			const thin = makeOverview({
+				sum_traded_30d: {
+					AI1: 30000,
+					CI1: 30000,
+					IC1: 30000,
+					NC1: 30000,
+					CI2: 3,
+					NC2: 3,
+					UNIVERSE: 120000,
+				},
+			});
+			const rows = marketRows(thin, -6);
+			expect(rows.find((r) => r.cx === "CI2")!.verdict).toBe("too_big");
+			expect(planLine(rows).chip.key).toBe(
+				"material_tile.card.cross.fine"
+			);
+			expect(planLine(rows, check({ exchange: "AI1" })).detail.key).toBe(
+				"material_tile.card.others.fine"
+			);
 		});
 
 		it("against Universe gives the verdict across all four", () => {

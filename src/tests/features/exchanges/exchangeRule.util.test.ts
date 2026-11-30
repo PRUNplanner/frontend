@@ -6,6 +6,7 @@ import {
 	presetExchange,
 	presetTradeNow,
 	readRule,
+	RULE_EXCHANGES,
 	switchMode,
 	toOption,
 	writeRule,
@@ -21,10 +22,27 @@ const valid = (options: CXDataExchangeOption[]) => {
 };
 
 describe("exchange rule controls", () => {
+	it("offers the six exchanges and Universe", () => {
+		expect(RULE_EXCHANGES).toEqual([
+			"AI1",
+			"CI1",
+			"IC1",
+			"NC1",
+			"CI2",
+			"NC2",
+			"UNIVERSE",
+		]);
+	});
+
 	it("reads and writes every stored shape", () => {
 		const shapes: CXDataExchangeOption[][] = [
 			[],
 			[{ type: "BOTH", exchange: "NC1_30D" }],
+			[{ type: "BOTH", exchange: "CI2_7D" }],
+			[
+				{ type: "BUY", exchange: "NC2_ASK" },
+				{ type: "SELL", exchange: "CI2_BID" },
+			],
 			[{ type: "BUY", exchange: "NC1_ASK" }],
 			[{ type: "SELL", exchange: "IC1_BID" }],
 			[
@@ -112,6 +130,8 @@ describe("exchange rule controls", () => {
 	it("offers Universe only VWAPs, switching from Ask / Bid to VWAP 30D", () => {
 		expect(basesFor("UNIVERSE")).toEqual(["7D", "30D"]);
 		expect(basesFor("NC1")).toEqual(["7D", "30D", "ASK", "BID"]);
+		expect(basesFor("CI2")).toEqual(["7D", "30D", "ASK", "BID"]);
+		expect(toOption({ exchange: "NC2", basis: "BID" })).toBe("NC2_BID");
 		expect(toOption({ exchange: "UNIVERSE", basis: "ASK" })).toBe(
 			"UNIVERSE_30D"
 		);

@@ -82,7 +82,7 @@ A **Read-only** key is enough for questions and what-ifs; the assistant needs **
 
 ## URL Builder {#url-builder}
 
-The **URL builder** writes the request for you. Pick the **Data** and the **Format** (CSV or JSON, where both exist), then fill in the inputs the endpoint needs. Those can be **Empire**, **Plan** or **CX preference** (from your account), **Planet** (a natural ID such as OT-580b), **Material**, **Exchange** (AI1, CI1, IC1, NC1 or UNIVERSE) or **Days** (last day, 7, 14 or 31).
+The **URL builder** writes the request for you. Pick the **Data** and the **Format** (CSV or JSON, where both exist), then fill in the inputs the endpoint needs. Those can be **Empire**, **Plan** or **CX preference** (from your account), **Planet** (a natural ID such as OT-580b), **Material**, **Exchange** (AI1, CI1, IC1, NC1, CI2, NC2 or UNIVERSE) or **Days** (last day, 7, 14 or 31).
 
 | Group | Data |
 | --- | --- |
