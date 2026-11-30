@@ -100,6 +100,8 @@ export function useBaseROI(
 	// planets fetched on this page, never fetched twice
 	const planets = new Map<string, Planet>();
 	let gameData: IGameData | undefined;
+	// the search resolves against it once the first calculation loaded it
+	const game = shallowRef<IGameData | undefined>();
 
 	/** the exchanges the CX preference prices from, all four without one */
 	function preferenceExchanges(): string[] {
@@ -285,6 +287,7 @@ export function useBaseROI(
 		step.value = "game";
 		progress.value = { current: 0, total: 0 };
 		gameData ??= await loadGameData();
+		game.value = gameData;
 		if (!run.isCurrent()) return false;
 
 		const indexPromise = measured("base-roi:index", () =>
@@ -488,6 +491,7 @@ export function useBaseROI(
 
 	return {
 		calculate,
+		game,
 		preferenceExchanges,
 		tryOnPlanet,
 		rows,

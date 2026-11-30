@@ -5,7 +5,6 @@
 	const { t } = useI18n();
 
 	// Util
-	import { matchesSearch } from "@/features/base_roi/baseROIMetrics";
 	import {
 		aggregateDays,
 		historyDays,
@@ -25,6 +24,7 @@
 	// Types & Interfaces
 	import type { BaseROISettings } from "@/features/base_roi/baseROI.schemas";
 	import type {
+		IBaseROIExact,
 		IBaseROIRow,
 		IBaseROISeries,
 	} from "@/features/base_roi/baseROI.types";
@@ -35,10 +35,13 @@
 	 * per building, product or recipe as the search drills in. Above the
 	 * table, from the table's rows and price history.
 	 */
-	const { rows, search, series, historyFailed } = defineProps<{
-		/** shown rows before the search */
+	const { rows, shown, search, exact, series, historyFailed } = defineProps<{
+		/** shown rows before the search, for the profit history */
 		rows: IBaseROIRow[];
+		/** the table's rows, searched */
+		shown: IBaseROIRow[];
 		search: string;
+		exact: IBaseROIExact | null;
 		series: IBaseROISeries | null;
 		historyFailed: boolean;
 	}>();
@@ -61,11 +64,7 @@
 	});
 
 	const trend = computed(() =>
-		profitTrend(
-			rows.filter((r) => matchesSearch(r, search)),
-			profits.value,
-			search
-		)
+		profitTrend(shown, profits.value, search, exact)
 	);
 
 	const title = computed(() =>

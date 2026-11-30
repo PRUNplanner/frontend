@@ -93,6 +93,7 @@
 		"homepage",
 		"search",
 		"market",
+		"base-roi",
 		"request-password-reset",
 		"password-reset",
 		"help",
@@ -220,6 +221,13 @@
 						">
 						{{ $t("homepage.navigation.planet_search") }}
 					</RouterLink>
+					<RouterLink
+						v-if="section === 'how'"
+						to="/base-roi"
+						data-base-roi-link
+						:class="navLink">
+						{{ $t("homepage.navigation.base_roi") }}
+					</RouterLink>
 				</template>
 				<RouterLink
 					to="/help"
@@ -324,6 +332,9 @@
 						trackEvent('landing:market_click', { target: 'header' })
 					">
 					{{ $t("homepage.navigation.market") }}
+				</RouterLink>
+				<RouterLink to="/base-roi" :class="menuLink">
+					{{ $t("homepage.navigation.base_roi") }}
 				</RouterLink>
 				<div :class="menuLabel">PRUNplanner</div>
 				<template v-for="section in sections" :key="section">

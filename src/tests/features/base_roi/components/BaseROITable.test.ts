@@ -42,7 +42,11 @@ const HIDDEN = {
 };
 
 async function mountTable(props: Record<string, unknown> = {}) {
-	const { wrapper } = await mountComponent(
+	return (await mountWithProps(props)).wrapper;
+}
+
+async function mountWithProps(props: Record<string, unknown> = {}) {
+	return mountComponent(
 		BaseROITable,
 		{
 			settings: defaultBaseROISettings(),
@@ -58,12 +62,11 @@ async function mountTable(props: Record<string, unknown> = {}) {
 			populationFailed: false,
 			tryOnPlanet: vi.fn(),
 			search: "",
+			showPartial: false,
 			...props,
 		},
 		{ attach: true }
 	);
-	await flushPromises();
-	return wrapper;
 }
 
 describe("BaseROITable", () => {
@@ -504,5 +507,121 @@ describe("BaseROITable", () => {
 		await sortExpertise.trigger("click");
 		await sortExpertise.trigger("click");
 		expect(wrapper.findAll("tbody tr[data-row-key]")).toHaveLength(3);
+	});
+	it("an exact search offers its partial matches, Show them asks the page", async () => {
+		const exact = { material: "N", building: null, industry: null };
+		const updates: unknown[] = [];
+		const wrapper = await mountTable({
+			search: " n ",
+			exact,
+			partialCount: 4,
+			"onUpdate:showPartial": (v: unknown) => updates.push(v),
+		});
+		const line = wrapper.find("[data-partial]");
+		expect(line.text()).toContain("base_roi.table.partial");
+		await line.find("button").trigger("click");
+		expect(updates).toEqual([true]);
+		// none once shown, none without partial matches or an exact hit
+		for (const props of [
+			{ exact, partialCount: 4, showPartial: true },
+			{ exact, partialCount: 0 },
+			{ exact: null, partialCount: 4 },
+		])
+			expect(
+				(await mountTable(props)).find("[data-partial]").exists()
+			).toBe(false);
+	});
+
+	it("an exact search without rows names what it searched", async () => {
+		const empty = async (exact: Record<string, string | null>) =>
+			(
+				await mountTable({
+					rows: [],
+					exact: {
+						material: null,
+						building: null,
+						industry: null,
+						...exact,
+					},
+				})
+			).text();
+		expect(await empty({ material: "N", building: "N" })).toContain(
+			"base_roi.table.empty_material"
+		);
+		expect(await empty({ building: "CHP" })).toContain(
+			"base_roi.table.empty_building"
+		);
+		expect(await empty({ industry: "METALLURGY" })).toContain(
+			"base_roi.table.empty_industry"
+		);
+		// the hidden counts stay above
+		expect(await empty({ industry: "METALLURGY" })).toContain(
+			"base_roi.table.hidden"
+		);
+	});
+
+	it("an exact industry groups its rows by building, best break-even first", async () => {
+		const industry = rows.find((r) => r.expertise)!.expertise!;
+		const own = rows.filter((r) => r.expertise === industry);
+		const exact = { material: null, building: null, industry };
+		const wrapper = await mountTable({
+			rows: own,
+			exact,
+		});
+		const headers = wrapper.findAll("tr.p-data-table-group");
+		const buildings = [...new Set(own.map((r) => r.building))];
+		expect(headers.map((h) => h.attributes("data-group-key"))).toEqual(
+			buildings
+		);
+		expect(headers[0].text()).toContain(`game.building.${buildings[0]}`);
+		expect(headers[0].text()).toContain("base_roi.table.group_rows");
+
+		// a building or material search stays flat
+		const flat = await mountTable({
+			rows: own,
+			exact: { ...exact, material: "X" },
+		});
+		expect(flat.find("tr.p-data-table-group").exists()).toBe(false);
+	});
+	it("partial matches shown: a group below the exact rows, never sorted into them", async () => {
+		// the page passes the exact rows, then the partial ones
+		const [a, b, c] = [...rows]
+			.filter((r) => Number.isFinite(r.metrics.breakEven))
+			.sort((x, y) => x.metrics.breakEven - y.metrics.breakEven);
+		const exact = { material: "N", building: null, industry: null };
+		const { wrapper, setProps } = await mountWithProps({
+			rows: [c, a, b],
+			exact,
+			search: "n",
+			partialCount: 2,
+			showPartial: true,
+		});
+		expect(
+			wrapper
+				.findAll("tr.p-data-table-group")
+				.map((h) => h.attributes("data-group-key"))
+		).toEqual(["exact", "partial"]);
+		expect(wrapper.text()).toContain("base_roi.table.group_partial");
+		// break-even sorts inside each group: c stays above a and b
+		expect(
+			wrapper
+				.findAll("tbody tr[data-row-key]")
+				.map((tr) => tr.attributes("data-row-key"))
+		).toEqual([c.key, a.key, b.key]);
+		// new rows (a setting, the staffing load) keep a folded group folded
+		await wrapper.find("tr.p-data-table-group button").trigger("click");
+		await setProps({ rows: [c, a, b] });
+		expect(
+			wrapper
+				.find("tr.p-data-table-group button")
+				.attributes("aria-expanded")
+		).toBe("false");
+		// not shown yet: flat
+		const flat = await mountTable({
+			rows: [c],
+			exact,
+			partialCount: 2,
+		});
+		expect(flat.find("tr.p-data-table-group").exists()).toBe(false);
 	});
 });

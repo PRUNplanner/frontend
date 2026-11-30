@@ -7,7 +7,7 @@ import { createI18n } from "vue-i18n";
 import PDataTable from "@/ui/components/PDataTable.vue";
 import { sortRows } from "@/ui/dataTableSort";
 // also unmounts after each test
-import { tableRows } from "@/tests/mountComponent";
+import { mountComponent, tableRows } from "@/tests/mountComponent";
 import type { PDataTableColumn } from "@/ui/ui.types";
 
 interface Row {
@@ -187,6 +187,93 @@ describe("PDataTable", () => {
 		expect(ids(w)[0]).toBe("r100");
 		expect(tableRows(w)).toHaveLength(20);
 		expect(w.findAll("nav button")[4].attributes("disabled")).toBeDefined();
+	});
+
+	it("groupBy: a folding header per group, groups in data order, rows sorted inside", async () => {
+		// groups by first letter of the id's group: x first (it appears first)
+		const data: Row[] = [
+			{ id: "x1", name: "b", amount: 3 },
+			{ id: "y1", name: "a", amount: 1 },
+			{ id: "x2", name: "a", amount: 2 },
+		];
+		const w = mountTable(
+			{ data, groupBy: (r: Row) => r.id[0] },
+			{
+				group: ({ group, rows }: { group: string; rows: Row[] }) =>
+					`${group}: ${rows.length}`,
+			}
+		);
+		const headers = () =>
+			w.findAll("tr.p-data-table-group").map((tr) => tr.text());
+		expect(headers()).toEqual(["x: 2", "y: 1"]);
+		// unsorted: as in data
+		expect(ids(w)).toEqual(["x1", "x2", "y1"]);
+		await w.find("th[data-col-key='name'] button").trigger("click");
+		// name descending inside each group, the groups stay in place
+		expect(ids(w)).toEqual(["x1", "x2", "y1"]);
+		await w.find("th[data-col-key='name'] button").trigger("click");
+		expect(ids(w)).toEqual(["x2", "x1", "y1"]);
+
+		const fold = w.find("tr.p-data-table-group button");
+		expect(fold.attributes("aria-expanded")).toBe("true");
+		await fold.trigger("click");
+		expect(fold.attributes("aria-expanded")).toBe("false");
+		expect(ids(w)).toEqual(["y1"]);
+		expect(headers()).toEqual(["x: 2", "y: 1"]);
+		await fold.trigger("click");
+		expect(ids(w)).toHaveLength(3);
+	});
+
+	it("groupBy: another grouping opens every group again, from page 1", async () => {
+		const data = Array.from({ length: 120 }, (_, i) => ({
+			id: `${i % 2 ? "a" : "b"}${i}`,
+			name: `n${i}`,
+			amount: i,
+		}));
+		const { wrapper: w, setProps } = await mountComponent(
+			PDataTable as never,
+			{
+				columns: COLUMNS,
+				data,
+				rowKey: (r: Row) => r.id,
+				pageSize: 50,
+				groupBy: (r: Row) => r.id[0],
+			}
+		);
+		// page 2 of 3, then one group folded: page 2 of 2
+		await w.findAll("nav button")[2].trigger("click");
+		await w.find("tr.p-data-table-group button").trigger("click");
+		expect(w.find("nav button[aria-current='page']").text()).toBe("2");
+		await setProps({ groupBy: (r: Row) => r.id.slice(0, 2) });
+		await flushPromises();
+		expect(
+			w
+				.findAll("tr.p-data-table-group button")
+				.every((b) => b.attributes("aria-expanded") === "true")
+		).toBe(true);
+		expect(w.find("nav button[aria-current='page']").text()).toBe("1");
+	});
+
+	it("groupBy pages: headers count, a continued group repeats its header", async () => {
+		const data = Array.from({ length: 60 }, (_, i) => ({
+			id: `${i < 55 ? "a" : "b"}${i}`,
+			name: `n${i}`,
+			amount: i,
+		}));
+		const w = mountTable({
+			data,
+			pageSize: 50,
+			groupBy: (r: Row) => r.id[0],
+		});
+		// header a + 49 rows
+		expect(tableRows(w)).toHaveLength(49);
+		// 62 entries: two pages
+		await w.findAll("nav button")[2].trigger("click");
+		expect(
+			w.findAll("tr.p-data-table-group").map((tr) => tr.text())
+		).toEqual(["a", "b"]);
+		expect(ids(w)[0]).toBe("a49");
+		expect(tableRows(w)).toHaveLength(11);
 	});
 
 	it("paginationTop: the page selection above the table, none below", async () => {

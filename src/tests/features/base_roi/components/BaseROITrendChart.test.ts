@@ -37,7 +37,10 @@ beforeAll(async () => {
 async function mountChart(props: Record<string, unknown> = {}) {
 	const { wrapper } = await mountComponent(BaseROITrendChart, {
 		rows,
+		// the table's rows: all of them unless a test searches
+		shown: props.rows ?? rows,
 		search: "",
+		exact: null,
 		series,
 		historyFailed: false,
 		settings: defaultBaseROISettings(),
@@ -88,7 +91,10 @@ describe("BaseROITrendChart", () => {
 		const building = rows.find((r) =>
 			r.outputs.some((o) => o.traded > 0)
 		)!.building;
-		const wrapper = await mountChart({ search: building });
+		const wrapper = await mountChart({
+			search: building,
+			exact: { material: null, building, industry: null },
+		});
 		expect(wrapper.text()).toContain("base_roi.trend.title_product");
 	});
 

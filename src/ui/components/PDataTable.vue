@@ -35,8 +35,8 @@
 
 	/**
 	 * Data table: sortable columns (descend, ascend, none), a sticky header,
-	 * pagination, expandable rows, summary and empty slots. Columns are an
-	 * array; cells render `row[key]` or the `cell-<key>` slot.
+	 * pagination, expandable rows, row groups, summary and empty slots.
+	 * Columns are an array; cells render `row[key]` or the `cell-<key>` slot.
 	 *
 	 * Pass `columns`, `data` and `rowKey` as stable references (not inline
 	 * functions or literals): a new one re-renders the whole table.
@@ -60,6 +60,7 @@
 		minWidth = undefined,
 		stickyFirst = false,
 		dense = false,
+		groupBy = undefined,
 	} = defineProps<{
 		columns: PDataTableColumn<T>[];
 		data: T[];
@@ -87,6 +88,14 @@
 		stickyFirst?: boolean;
 		/** narrower cell padding, for wide tables with many short columns */
 		dense?: boolean;
+		/**
+		 * groups rows under a header row per value, in the order the values
+		 * first appear in `data`, rows sorted inside each group; headers fold
+		 * (all open at first), the `group` slot renders them. A page counts
+		 * headers as rows and repeats the header of a group it continues.
+		 * Not windowed.
+		 */
+		groupBy?: (row: T) => string;
 	}>();
 
 	// a header without titleTooltip: its title alone, no wrapper
@@ -103,6 +112,7 @@
 			[header: `header-${string}`]: () => VNode[];
 		} & {
 			expand?: (p: { row: T }) => VNode[];
+			group?: (p: { group: string; rows: T[] }) => VNode[];
 			summary?: () => VNode[];
 			empty?: () => VNode[];
 		}
@@ -201,16 +211,82 @@
 		sortRows(data, leaves.value, sort.value)
 	);
 
+	// Groups: a header entry per group, then its rows unless folded
+	interface Group {
+		group: string;
+		rows: T[];
+	}
+	type Entry = { kind: "group"; group: Group } | { kind: "row"; row: T };
+	const folded = ref(new Set<string>());
+	function toggleGroup(group: string): void {
+		const next = new Set(folded.value);
+		if (!next.delete(group)) next.add(group);
+		folded.value = next;
+	}
+	const groups = computed<Group[]>(() => {
+		if (!groupBy) return [];
+		const map = new Map<string, T[]>();
+		for (const row of data) {
+			const g = groupBy(row);
+			const list = map.get(g);
+			if (list) list.push(row);
+			else map.set(g, [row]);
+		}
+		return [...map].map(([group, list]) => ({
+			group,
+			rows: sortRows(list, leaves.value, sort.value),
+		}));
+	});
+	const entries = computed<Entry[] | null>(() =>
+		groupBy
+			? groups.value.flatMap((group): Entry[] => [
+					{ kind: "group", group },
+					...(folded.value.has(group.group)
+						? []
+						: group.rows.map((row): Entry => ({
+								kind: "row",
+								row,
+							}))),
+				])
+			: null
+	);
+
 	// Pagination: the page stays on sort; a shorter list moves it back in bounds
 	const page = ref(1);
+	// another grouping: every group open again, from the first page
+	watch(
+		() => groupBy,
+		() => {
+			folded.value = new Set();
+			page.value = 1;
+		}
+	);
 	const pageCount = computed(() =>
-		pageSize ? Math.max(1, Math.ceil(data.length / pageSize)) : 1
+		pageSize
+			? Math.max(1, Math.ceil((entries.value ?? data).length / pageSize))
+			: 1
 	);
 	const currentPage = computed(() =>
 		Math.min(Math.max(page.value, 1), pageCount.value)
 	);
 	watch(currentPage, (p) => (page.value = p));
+	// grouped: this page's entries, led by the header of a group it continues
+	const pageEntries = computed<Entry[]>(() => {
+		const list = entries.value ?? [];
+		if (!pageSize) return list;
+		const start = (currentPage.value - 1) * pageSize;
+		const slice = list.slice(start, start + pageSize);
+		const first = slice[0];
+		if (first?.kind !== "row") return slice;
+		const g = groupBy!(first.row);
+		const group = groups.value.find((x) => x.group === g)!;
+		return [{ kind: "group", group }, ...slice];
+	});
 	const rows = computed<T[]>(() => {
+		if (groupBy)
+			return pageEntries.value.flatMap((e) =>
+				e.kind === "row" ? [e.row] : []
+			);
 		if (!pageSize) return sorted.value;
 		const start = (currentPage.value - 1) * pageSize;
 		return sorted.value.slice(start, start + pageSize);
@@ -230,7 +306,11 @@
 	 * for a few thousand rows; a Fenwick tree if tables grow far beyond.
 	 */
 	const windowed = computed(
-		() => virtual && (fill || maxHeight !== undefined) && !pageSize
+		() =>
+			virtual &&
+			(fill || maxHeight !== undefined) &&
+			!pageSize &&
+			!groupBy
 	);
 	const scrollTop = ref(0);
 	const viewHeight = ref(0);
@@ -283,15 +363,38 @@
 		return prev?.[0] === start && prev[1] === end ? prev : [start, end];
 	});
 
-	/** the rendered rows with their index in `rows` and their key */
-	const items = computed(() => {
+	type Item =
+		| { kind: "row"; row: T; index: number; key: string | number }
+		| { kind: "group"; group: Group; key: string };
+	/** the rendered rows with their index in `rows` and their key, and group headers */
+	const items = computed<Item[]>(() => {
+		const out: Item[] = [];
+		if (groupBy) {
+			let index = 0;
+			for (const e of pageEntries.value)
+				if (e.kind === "group")
+					out.push({
+						kind: "group",
+						group: e.group,
+						key: `group:${e.group.group}`,
+					});
+				else {
+					out.push({
+						kind: "row",
+						row: e.row,
+						index,
+						key: keyOf(e.row, index),
+					});
+					index++;
+				}
+			return out;
+		}
 		const [start, end] = windowed.value
 			? range.value
 			: [0, rows.value.length];
-		const out: { row: T; index: number; key: string | number }[] = [];
 		for (let index = start; index < end; index++) {
 			const row = rows.value[index];
-			out.push({ row, index, key: keyOf(row, index) });
+			out.push({ kind: "row", row, index, key: keyOf(row, index) });
 		}
 		return out;
 	});
@@ -539,7 +642,7 @@
 					</tr>
 				</thead>
 				<tbody ref="tbody">
-					<template v-if="rows.length">
+					<template v-if="data.length">
 						<tr
 							v-if="spacerTop"
 							aria-hidden="true"
@@ -550,99 +653,137 @@
 						</tr>
 						<template v-for="item in items" :key="item.key">
 							<tr
-								:data-row-key="item.key"
-								:class="[
-									striped && item.index % 2 === 1
-										? 'p-data-table-striped'
-										: '',
-									rowClassOf(item.row, item.index),
-									rowClick ? 'p-data-table-clickable' : '',
-								]"
-								:tabindex="rowClick ? 0 : undefined"
-								@click="rowClick?.(item.row)"
-								@keydown.enter="
-									rowClick && onRowKey($event, item.row)
-								"
-								@keydown.space="
-									rowClick && onRowKey($event, item.row)
-								">
-								<td
-									v-if="hasExpand"
-									class="p-data-table-expand-cell"
-									:class="
-										stickyKey
-											? 'p-data-table-sticky left-0'
-											: ''
-									">
+								v-if="item.kind === 'group'"
+								class="p-data-table-group"
+								:data-group-key="item.group.group">
+								<td :colspan="colCount">
 									<button
 										type="button"
-										class="p-data-table-expand-button"
+										class="p-data-table-group-button"
 										:aria-expanded="
-											expandedSet.has(item.key)
+											!folded.has(item.group.group)
 										"
-										:aria-label="
-											expandLabel
-												? expandLabel(item.row)
-												: t(
-														'common.ui.table.expand_row'
-													)
-										"
-										@click.stop="toggleExpand(item.key)">
+										@click="toggleGroup(item.group.group)">
 										<ChevronRightSharp
-											class="size-4 transition-transform"
+											class="size-4 shrink-0 transition-transform"
 											:class="
-												expandedSet.has(item.key)
-													? 'rotate-90'
-													: ''
+												folded.has(item.group.group)
+													? ''
+													: 'rotate-90'
 											" />
+										<slot
+											name="group"
+											:group="item.group.group"
+											:rows="item.group.rows">
+											{{ item.group.group }}
+										</slot>
 									</button>
 								</td>
-								<td
-									v-for="col in leaves"
-									:key="col.key"
-									:data-col-key="col.key"
+							</tr>
+							<template v-else>
+								<tr
+									:data-row-key="item.key"
 									:class="[
-										alignClass(col.align),
-										isSorting(col.key)
-											? 'p-data-table-sorting'
+										striped && item.index % 2 === 1
+											? 'p-data-table-striped'
 											: '',
-										col.key === stickyKey
-											? 'p-data-table-sticky'
+										rowClassOf(item.row, item.index),
+										rowClick
+											? 'p-data-table-clickable'
 											: '',
 									]"
-									:style="
-										col.key === stickyKey
-											? { left: stickyLeft }
-											: undefined
+									:tabindex="rowClick ? 0 : undefined"
+									@click="rowClick?.(item.row)"
+									@keydown.enter="
+										rowClick && onRowKey($event, item.row)
+									"
+									@keydown.space="
+										rowClick && onRowKey($event, item.row)
 									">
-									<slot
-										:name="`cell-${col.key}`"
-										:row="item.row"
-										:index="item.index">
-										{{ cellValue(item.row, col.key) }}
-									</slot>
-								</td>
-							</tr>
-							<tr
-								v-if="hasExpand && expandedSet.has(item.key)"
-								class="p-data-table-expanded"
-								:class="
-									striped && item.index % 2 === 1
-										? 'p-data-table-striped'
-										: ''
-								">
-								<td :colspan="colCount">
-									<div
-										class="p-data-table-expand"
-										:style="{
-											width: boxWidth
-												? `${boxWidth}px`
-												: undefined,
-										}">
-										<slot name="expand" :row="item.row" />
-									</div>
-								</td>
-							</tr>
+									<td
+										v-if="hasExpand"
+										class="p-data-table-expand-cell"
+										:class="
+											stickyKey
+												? 'p-data-table-sticky left-0'
+												: ''
+										">
+										<button
+											type="button"
+											class="p-data-table-expand-button"
+											:aria-expanded="
+												expandedSet.has(item.key)
+											"
+											:aria-label="
+												expandLabel
+													? expandLabel(item.row)
+													: t(
+															'common.ui.table.expand_row'
+														)
+											"
+											@click.stop="
+												toggleExpand(item.key)
+											">
+											<ChevronRightSharp
+												class="size-4 transition-transform"
+												:class="
+													expandedSet.has(item.key)
+														? 'rotate-90'
+														: ''
+												" />
+										</button>
+									</td>
+									<td
+										v-for="col in leaves"
+										:key="col.key"
+										:data-col-key="col.key"
+										:class="[
+											alignClass(col.align),
+											isSorting(col.key)
+												? 'p-data-table-sorting'
+												: '',
+											col.key === stickyKey
+												? 'p-data-table-sticky'
+												: '',
+										]"
+										:style="
+											col.key === stickyKey
+												? { left: stickyLeft }
+												: undefined
+										">
+										<slot
+											:name="`cell-${col.key}`"
+											:row="item.row"
+											:index="item.index">
+											{{ cellValue(item.row, col.key) }}
+										</slot>
+									</td>
+								</tr>
+								<tr
+									v-if="
+										hasExpand && expandedSet.has(item.key)
+									"
+									class="p-data-table-expanded"
+									:class="
+										striped && item.index % 2 === 1
+											? 'p-data-table-striped'
+											: ''
+									">
+									<td :colspan="colCount">
+										<div
+											class="p-data-table-expand"
+											:style="{
+												width: boxWidth
+													? `${boxWidth}px`
+													: undefined,
+											}">
+											<slot
+												name="expand"
+												:row="item.row" />
+										</div>
+									</td>
+								</tr>
+							</template>
 						</template>
 						<tr
 							v-if="spacerBottom"
@@ -749,6 +890,15 @@
 	.p-data-table.p-data-table-dense th,
 	.p-data-table.p-data-table-dense td {
 		@apply px-1.5;
+	}
+
+	/* a group header: its label stays in view while the table scrolls sideways */
+	.p-data-table-group > td {
+		@apply bg-surface-sunken p-0;
+	}
+
+	.p-data-table-group-button {
+		@apply sticky left-0 flex w-fit max-w-full items-center gap-2 px-2.5 py-1.25 text-left font-bold text-ink-strong;
 	}
 
 	.p-data-table-title {

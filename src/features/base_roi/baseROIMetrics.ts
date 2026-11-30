@@ -14,8 +14,11 @@ import {
 
 // Types & Interfaces
 import type { BaseROISettings } from "@/features/base_roi/baseROI.schemas";
+import type { IGameData } from "@prunplanner/engine";
+import type { BuildingExpertise } from "@prunplanner/engine/schemas";
 import type {
 	IBaseROICandidate,
+	IBaseROIExact,
 	IBaseROIHidden,
 	IBaseROIMaterial,
 	IBaseROIMetrics,
@@ -316,21 +319,91 @@ export function matchesFilters(
 }
 
 /**
- * The search above the table: industry (expertise, as stored or as
- * shown, "resource extraction"), building or product ticker, any case
+ * The partial search: industry (expertise, as stored or with spaces,
+ * "resource extraction"), building or product ticker containing the
+ * query, any case
  */
-export function matchesSearch(
+function matchesSearch(
 	row: Pick<IBaseROIRow, "expertise" | "building" | "outputs">,
-	query: string
+	q: string
 ): boolean {
-	const q = query.trim().toLowerCase();
-	if (!q) return true;
 	return [
 		row.expertise ?? "",
 		(row.expertise ?? "").replaceAll("_", " "),
 		row.building,
 		...row.outputs.map((o) => o.ticker),
 	].some((s) => s.toLowerCase().includes(q));
+}
+
+/**
+ * What a search names exactly, checked against the game data rather than
+ * the shown rows: a material or building ticker, or an industry as stored
+ * ("METALLURGY"), with spaces ("resource extraction") or as shown
+ * ("Metallurgy"); any case. A ticker can be a material and a building.
+ *
+ * @param {string} query The search text
+ * @param {Pick<IGameData, "materials" | "buildings">} game Materials and buildings by ticker
+ * @param {(industry: BuildingExpertise) => string} label Shown industry name
+ * @returns {IBaseROIExact | null} The exact hits, null without any
+ */
+export function resolveSearch(
+	query: string,
+	game: Pick<IGameData, "materials" | "buildings">,
+	label: (industry: BuildingExpertise) => string
+): IBaseROIExact | null {
+	const q = query.trim().toLowerCase();
+	if (!q) return null;
+	const ticker = q.toUpperCase();
+	let industry: BuildingExpertise | null = null;
+	for (const { expertise: e } of game.buildings.values())
+		if (
+			e &&
+			[e, e.replaceAll("_", " "), label(e)].some(
+				(n) => n.toLowerCase() === q
+			)
+		) {
+			industry = e;
+			break;
+		}
+	const exact: IBaseROIExact = {
+		material: game.materials.has(ticker) ? ticker : null,
+		building: game.buildings.has(ticker) ? ticker : null,
+		industry,
+	};
+	return exact.material || exact.building || exact.industry ? exact : null;
+}
+
+/**
+ * The search above the table. An exact hit (see resolveSearch) shows its
+ * rows (a union when several kinds match) and offers the other rows that
+ * contain the query as `partial`; without one, every row containing the
+ * query shows.
+ *
+ * @param {IBaseROIRow[]} rows Shown rows
+ * @param {IBaseROIExact | null} exact Exact hits of the query
+ * @param {string} query The search text
+ * @returns {{ rows: IBaseROIRow[]; partial: IBaseROIRow[] }} Rows and partial matches, in their order
+ */
+export function searchRows(
+	rows: IBaseROIRow[],
+	exact: IBaseROIExact | null,
+	query: string
+): { rows: IBaseROIRow[]; partial: IBaseROIRow[] } {
+	const q = query.trim().toLowerCase();
+	if (!q) return { rows, partial: [] };
+	if (!exact)
+		return { rows: rows.filter((r) => matchesSearch(r, q)), partial: [] };
+	const hit: IBaseROIRow[] = [];
+	const partial: IBaseROIRow[] = [];
+	for (const r of rows)
+		if (
+			(exact.building !== null && r.building === exact.building) ||
+			(exact.industry !== null && r.expertise === exact.industry) ||
+			r.outputs.some((o) => o.ticker === exact.material)
+		)
+			hit.push(r);
+		else if (matchesSearch(r, q)) partial.push(r);
+	return { rows: hit, partial };
 }
 
 /**

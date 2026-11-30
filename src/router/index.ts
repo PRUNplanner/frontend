@@ -185,8 +185,7 @@ const router = createRouter({
 				import("@/views/tools/ResourceROIOverviewView.vue"),
 		},
 		{
-			// test phase: reachable by URL only, no nav entry yet; no login
-			// needed, so rookies can be sent the link
+			// no login needed, so rookies can be sent the link
 			name: "base-roi",
 			path: "/base-roi",
 			component: () => import("@/views/tools/BaseROIView.vue"),

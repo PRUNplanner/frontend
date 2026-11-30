@@ -197,16 +197,20 @@ describe("useNavigation", { timeout: 60_000 }, () => {
 		route.name = "market-live";
 		expect(nav.toolActive.value).toBe(true);
 		expect(nav.tools.value.map((i) => i.name)).not.toContain("fio-burn");
-		expect(nav.tools.value).toHaveLength(8);
+		expect(nav.tools.value).toHaveLength(9);
 	});
 
-	// test phase: Base ROI opens by URL only
-	it("has no Base ROI entry and keeps the Tools count", async () => {
+	it("lists Base ROI in the market group below Resource ROI, for everyone", async () => {
 		const nav = await setup();
-		const all = nav.toolGroups.value.flatMap((g) => g.items);
-		expect(all.map((i) => i.name)).not.toContain("base-roi");
-		expect(all.map((i) => i.to)).not.toContain("/base-roi");
-		expect(nav.tools.value).toHaveLength(8);
+		const market = nav.toolGroups.value[0].items.map((i) => i.name);
+		expect(market.slice(-3)).toEqual([
+			"roi-overview",
+			"resource-roi-overview",
+			"base-roi",
+		]);
+		expect(
+			nav.toolGroups.value[0].items.find((i) => i.name === "base-roi")
+		).toMatchObject({ to: "/base-roi", display: true });
 	});
 
 	it("lists the market report first among the market tools, with a prefetch", async () => {

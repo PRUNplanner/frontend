@@ -13,7 +13,10 @@
 	import { useBaseROISettings } from "@/features/base_roi/useBaseROISettings";
 
 	// Util
-	import { matchesSearch } from "@/features/base_roi/baseROIMetrics";
+	import {
+		resolveSearch,
+		searchRows,
+	} from "@/features/base_roi/baseROIMetrics";
 
 	// Components
 	import HelpPanel from "@/features/help/components/HelpPanel.vue";
@@ -54,6 +57,7 @@
 	const { settings, hasStored } = useBaseROISettings();
 	const {
 		calculate,
+		game,
 		tryOnPlanet,
 		preferenceExchanges,
 		filtered,
@@ -90,12 +94,25 @@
 		{ immediate: true }
 	);
 
-	// the search above the table: not a limit, so not counted as hidden
+	// the search above the table: not a limit, so not counted as hidden;
+	// exact hits first, the partial matches on request
 	const search = ref("");
+	const exact = computed(() =>
+		game.value
+			? resolveSearch(search.value, game.value, (e) =>
+					t(`base_roi.industry.${e}`)
+				)
+			: null
+	);
+	const searched = computed(() =>
+		searchRows(filtered.value.rows, exact.value, search.value)
+	);
+	const showPartial = ref(false);
+	watch(search, () => (showPartial.value = false));
 	const shown = computed(() =>
-		search.value.trim()
-			? filtered.value.rows.filter((r) => matchesSearch(r, search.value))
-			: filtered.value.rows
+		showPartial.value
+			? [...searched.value.rows, ...searched.value.partial]
+			: searched.value.rows
 	);
 
 	// logged out: no CX preferences, prices from Universe 30D
@@ -173,7 +190,9 @@
 				<BaseROITrendChart
 					v-model:settings="settings"
 					:rows="filtered.rows"
+					:shown="shown"
 					:search="search"
+					:exact="exact"
 					:series="series"
 					:history-failed="historyFailed" />
 			</div>
@@ -181,7 +200,10 @@
 				<BaseROITable
 					v-model:settings="settings"
 					v-model:search="search"
+					v-model:show-partial="showPartial"
 					:rows="shown"
+					:exact="exact"
+					:partial-count="searched.partial.length"
 					:hidden="filtered.hidden"
 					:step="ready ? step : 'game'"
 					:progress="progress"
