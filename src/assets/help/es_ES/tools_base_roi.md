@@ -2,8 +2,7 @@
 
 Te sirve cuando buscas tu próxima base y quieres comparar las opciones una al lado de otra. Cuando una fila te parece interesante y has iniciado sesión, **Abrir como plan** la convierte en un plan que puedes cambiar hasta el último detalle.
 
-> [!warning]
-> ROI de bases está en fase de pruebas y todavía no tiene entrada en la navegación. Ábrelo en [/base-roi](/base-roi).
+Logged in, you'll find **Base ROI** in the menu among the market tools, below **Resource ROI**. Logged out, it's in the top bar next to **Planet Search**.
 
 ## Primera visita {#first-visit}
 
@@ -37,7 +36,7 @@ El pie de Ajustes dice lo mismo: «Todas las filas asumen el COGC y los expertos
 
 ## Tipos de fila {#row-kinds}
 
-- **Recurso**: un recurso en un planeta, con RIG, EXT o COL y los materiales de entorno del planeta en la construcción. PRUNplanner solo calcula planetas dentro de **Saltos máx. (filas de planetas)** y recursos con una [[extraction|extracción]] diaria mayor que 0. La fila muestra «@ planeta · N saltos», los [[jumps|saltos]] hasta la bolsa más cercana de tu preferencia de bolsa, o de las cuatro bolsas si no tienes ninguna.
+- **Recurso**: un recurso en un planeta, con RIG, EXT o COL y los materiales de entorno del planeta en la construcción. PRUNplanner solo calcula planetas dentro de **Saltos máx. (filas de planetas)** y recursos con una [[extraction|extracción]] diaria mayor que 0. The row shows "@ planet · N jumps", the [[jumps]] to the nearest exchange of your exchange preference, or of all four exchanges AI1, CI1, IC1 and NC1 if you have none. CI2 and NC2 don't count here: a preference that only uses them measures the jumps to the nearest of those four.
 - **Cultivo**: una receta de FRM u ORC en un planeta fértil, con la fertilidad del planeta en el rendimiento. También muestra «@ planeta · N saltos». La casilla **Recursos** de **Tipos de fila** muestra u oculta estas filas junto con las filas de recursos.
 - **Receta**: una receta de cualquier otro edificio de producción, en el planeta estándar. Usa **Probar en un planeta** en los detalles de la fila para verla en un planeta real.
 
@@ -116,13 +115,13 @@ Encima de la tabla, **Beneficio diario por industria** muestra el beneficio diar
 - Sigue los ajustes y los límites de la tabla.
 - Muestra las 7 líneas más negociadas y dice cuántas más hay.
 
-Haz clic en el título para plegar el gráfico, y se queda plegado. Busca para ver el detalle:
+Haz clic en el título para plegar el gráfico, y se queda plegado. Search to drill in, the same way the table's search finds its rows:
 
 - una industria (p. ej. «Chemistry») muestra sus edificios
 - un edificio (p. ej. «CHP») muestra sus materiales
 - un material (p. ej. «SC») muestra las recetas que lo producen
 
-Una búsqueda que deja solo un edificio o una industria también entra en el detalle.
+When a ticker is both a building and a material, the chart shows the building. A search that names no industry, building or material exactly but leaves only one building or one industry drills in too.
 
 Cada gráfico de historial tiene un rango de tiempo (**7D**, **30D** o **90D**) y una agregación (**1D**, **3D** o **7D** por punto) arriba a la derecha, como los gráficos del juego. Una agregación más larga suaviza el ruido diario. Tu elección se aplica a todos estos gráficos y se recuerda. La columna **Beneficio, 30 días** de la tabla siempre muestra 30 días.
 
@@ -141,9 +140,21 @@ Las filas que nunca se amortizan o no tienen capacidad de mercado no se dibujan,
 
 ## Búsqueda e información emergente {#search-and-tooltips}
 
-- La búsqueda encima de la tabla filtra por industria, edificio o ticker de salida.
+- The search above the table looks for an industry, a building or a material, in any case. When your search is exactly a material ticker, a building ticker or an industry (as the table shows it, like "Metallurgy" or "Extraction", or in full, like "resource extraction"), the table shows just those rows first:
+  - a material: every row that makes it, recipes and planet rows alike
+  - a building: that building's rows
+  - an industry: its rows, grouped by building (see below)
+  - a ticker that is a material and a building: both
+- Rows that only contain your search somewhere (in an industry, building or material) wait below a line like "12 more rows partially match "N"". Press **Show them** to add them under the exact rows, in a group of their own, so sorting a column orders each group but never mixes them. They fold away again when you change the search.
+- A search that names nothing exactly works as a plain filter: every row whose industry, building or output ticker contains it, e.g. "meta" for the Metallurgy rows.
+- If an exact search has no row that passes your settings, the table says so, e.g. "No base makes N with these settings." The line above the table still counts the rows each limit hides, so you can see which setting to loosen.
+- Example: "N" shows the COL rows on planets with nitrogen and any recipe that makes N. Manufacturing, NAB and the other rows that merely contain an "n" wait behind **Show them**.
 - La tabla ordena las filas por amortización, de la más corta a la más larga, y entre amortizaciones iguales por el mayor beneficio diario. Haz clic en el encabezado de una columna para ordenar por ella (Material, Mano de obra y Beneficio, 30 días no se ordenan). La tabla muestra 50 filas por página.
 - Pasa el ratón por el encabezado de una columna para ver qué significa, o por un número para ver la cuenta rápida que hay detrás.
+
+### Industry view {#industry-view}
+
+Search an industry, e.g. "Metallurgy", and the table answers "which building in this industry pays back best?". Each of its buildings gets a header with its ticker, name, number of rows and best break-even. The building with the shortest break-even comes first, and a column sort orders the rows inside each building. Click a header to fold that building away. Every building starts open, and the fold is not remembered. Planet rows (resources, farming) stay under their building. A page of 50 counts the headers too, and a building that continues onto the next page shows its header again.
 
 ## Detalles {#details}
 
