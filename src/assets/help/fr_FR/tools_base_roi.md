@@ -2,8 +2,7 @@
 
 Tu t'en sers quand tu cherches ta prochaine base et que tu veux comparer les options côte à côte. Quand une ligne a l'air intéressante et que tu es connecté, **Ouvrir comme plan** la transforme en un plan que tu peux modifier dans le moindre détail.
 
-> [!warning]
-> ROI des bases est en phase de test et n'a pas encore d'entrée dans la navigation. Ouvre-le sur [/base-roi](/base-roi).
+Logged in, you'll find **Base ROI** in the menu among the market tools, below **Resource ROI**. Logged out, it's in the top bar next to **Planet Search**.
 
 ## Première visite {#first-visit}
 
@@ -37,7 +36,7 @@ Le bas des paramètres dit la même chose : « Toutes les lignes supposent le CO
 
 ## Types de lignes {#row-kinds}
 
-- **Ressource** : une ressource sur une planète, avec RIG, EXT ou COL et les matériaux d'environnement de la planète dans la construction. PRUNplanner ne calcule que les planètes dans la limite de **Sauts max. (lignes de planète)** et les ressources dont l'[[extraction]] quotidienne est supérieure à 0. La ligne affiche « @ planète · N sauts », les [[jumps|sauts]] jusqu'à l'échange le plus proche de ta préférence d'échange, ou des quatre échanges si tu n'en as pas.
+- **Ressource** : une ressource sur une planète, avec RIG, EXT ou COL et les matériaux d'environnement de la planète dans la construction. PRUNplanner ne calcule que les planètes dans la limite de **Sauts max. (lignes de planète)** et les ressources dont l'[[extraction]] quotidienne est supérieure à 0. The row shows "@ planet · N jumps", the [[jumps]] to the nearest exchange of your exchange preference, or of all four exchanges AI1, CI1, IC1 and NC1 if you have none. CI2 and NC2 don't count here: a preference that only uses them measures the jumps to the nearest of those four.
 - **Agriculture** : une recette FRM ou ORC sur une planète fertile, avec la fertilité de la planète dans le rendement. Elle affiche aussi « @ planète · N sauts ». La case **Ressources** dans **Types de lignes** affiche ou masque ces lignes en même temps que les lignes de ressources.
 - **Recette** : une recette de n'importe quel autre bâtiment de production, sur la planète standard. Utilise **Essayer sur une planète** dans les détails de la ligne pour la voir sur une vraie planète.
 
@@ -116,13 +115,13 @@ Au-dessus du tableau, **Bénéfice quotidien par industrie** montre le bénéfic
 - Il suit les paramètres et les limites du tableau.
 - Il montre les 7 lignes les plus échangées et indique combien il y en a d'autres.
 
-Clique sur le titre pour replier le graphique, et il reste replié. Fais une recherche pour descendre dans le détail :
+Clique sur le titre pour replier le graphique, et il reste replié. Search to drill in, the same way the table's search finds its rows:
 
 - une industrie (par ex. « Chemistry ») affiche ses bâtiments
 - un bâtiment (par ex. « CHP ») affiche ses matériaux
 - un matériau (par ex. « SC ») affiche les recettes qui le fabriquent
 
-Une recherche qui ne laisse qu'un seul bâtiment ou une seule industrie descend aussi dans le détail.
+When a ticker is both a building and a material, the chart shows the building. A search that names no industry, building or material exactly but leaves only one building or one industry drills in too.
 
 Chaque graphique d'historique a une période (**7j**, **30j** ou **90j**) et une agrégation (**1j**, **3j** ou **7j** par point) en haut à droite, comme les graphiques du jeu. Une agrégation plus longue lisse le bruit quotidien. Ton choix s'applique à tous ces graphiques et est mémorisé. La colonne **Bénéfice, 30 jours** du tableau montre toujours 30 jours.
 
@@ -141,9 +140,21 @@ Les lignes qui ne sont jamais rentables ou qui n'ont pas de capacité de marché
 
 ## Recherche et infobulles {#search-and-tooltips}
 
-- La recherche au-dessus du tableau filtre par industrie, bâtiment ou ticker de produit.
+- The search above the table looks for an industry, a building or a material, in any case. When your search is exactly a material ticker, a building ticker or an industry (as the table shows it, like "Metallurgy" or "Extraction", or in full, like "resource extraction"), the table shows just those rows first:
+  - a material: every row that makes it, recipes and planet rows alike
+  - a building: that building's rows
+  - an industry: its rows, grouped by building (see below)
+  - a ticker that is a material and a building: both
+- Rows that only contain your search somewhere (in an industry, building or material) wait below a line like "12 more rows partially match "N"". Press **Show them** to add them under the exact rows, in a group of their own, so sorting a column orders each group but never mixes them. They fold away again when you change the search.
+- A search that names nothing exactly works as a plain filter: every row whose industry, building or output ticker contains it, e.g. "meta" for the Metallurgy rows.
+- If an exact search has no row that passes your settings, the table says so, e.g. "No base makes N with these settings." The line above the table still counts the rows each limit hides, so you can see which setting to loosen.
+- Example: "N" shows the COL rows on planets with nitrogen and any recipe that makes N. Manufacturing, NAB and the other rows that merely contain an "n" wait behind **Show them**.
 - Le tableau trie les lignes par rentabilité, la plus courte en premier, et à rentabilité égale par le bénéfice quotidien le plus élevé. Clique sur un en-tête de colonne pour trier sur cette colonne à la place (Matériau, Main-d'œuvre et Bénéfice, 30 jours ne se trient pas). Le tableau affiche 50 lignes par page.
 - Survole un en-tête de colonne pour voir ce qu'il signifie, ou un nombre pour voir le calcul rapide qui le sous-tend.
+
+### Industry view {#industry-view}
+
+Search an industry, e.g. "Metallurgy", and the table answers "which building in this industry pays back best?". Each of its buildings gets a header with its ticker, name, number of rows and best break-even. The building with the shortest break-even comes first, and a column sort orders the rows inside each building. Click a header to fold that building away. Every building starts open, and the fold is not remembered. Planet rows (resources, farming) stay under their building. A page of 50 counts the headers too, and a building that continues onto the next page shows its header again.
 
 ## Détails {#details}
 
