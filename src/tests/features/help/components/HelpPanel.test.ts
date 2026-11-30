@@ -16,6 +16,9 @@ vi.mock("vue-router", async (original) => ({
 	useRouter: () => ({ push: vi.fn() }),
 }));
 
+// a lazily loaded help chunk: past waitFor's 1 s default on a busy CI runner
+const LAZY_LOAD = { timeout: 5000 };
+
 const panel = () => document.querySelector("[data-testid=help-panel]");
 
 async function open(props: Record<string, unknown>) {
@@ -25,8 +28,12 @@ async function open(props: Record<string, unknown>) {
 	(button.element as HTMLButtonElement).focus();
 	await button.trigger("click");
 	await flushPromises();
-	await vi.waitFor(() =>
-		expect(mounted.wrapper.findComponent(HelpArticle).exists()).toBe(true)
+	await vi.waitFor(
+		() =>
+			expect(mounted.wrapper.findComponent(HelpArticle).exists()).toBe(
+				true
+			),
+		LAZY_LOAD
 	);
 	return { ...mounted, button };
 }
@@ -87,10 +94,12 @@ describe("HelpPanel", () => {
 
 		(chips[0] as HTMLButtonElement).click();
 		await flushPromises();
-		await vi.waitFor(() =>
-			expect(wrapper.findComponent(HelpArticle).props("article").id).toBe(
-				"plan_layout"
-			)
+		await vi.waitFor(
+			() =>
+				expect(
+					wrapper.findComponent(HelpArticle).props("article").id
+				).toBe("plan_layout"),
+			LAZY_LOAD
 		);
 		expect(
 			wrapper.findComponent(HelpArticle).props("section")

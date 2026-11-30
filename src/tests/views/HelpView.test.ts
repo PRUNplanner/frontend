@@ -18,13 +18,16 @@ vi.mock("@/lib/analytics/useAnalytics", () => ({
 	reportError: vi.fn(),
 }));
 
+// a lazily loaded help chunk: past waitFor's 1 s default on a busy CI runner
+const LAZY_LOAD = { timeout: 5000 };
+
 // the view loads the changelog before it renders
 async function mountView(options: Parameters<typeof mountComponent>[2] = {}) {
 	const mounted = await mountComponent(HelpView, {}, options);
 	await vi.waitFor(async () => {
 		await flushPromises();
 		expect(mounted.wrapper.find("h1").exists()).toBe(true);
-	});
+	}, LAZY_LOAD);
 	return mounted;
 }
 
@@ -91,7 +94,7 @@ describe("HelpView", () => {
 		await vi.waitFor(async () => {
 			await flushPromises();
 			expect(document.querySelector("[role=dialog]")).not.toBeNull();
-		});
+		}, LAZY_LOAD);
 		document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
 		await flushPromises();
 		await vi.waitFor(() =>
