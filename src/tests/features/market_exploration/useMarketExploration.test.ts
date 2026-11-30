@@ -14,7 +14,7 @@ describe("useMarketExploration", async () => {
 	setActivePinia(createPinia());
 
 	describe("getMaterialExplorationData", async () => {
-		it("Call API 4 times and create structured result", async () => {
+		it("Call API 6 times and create structured result", async () => {
 			const { getMaterialExplorationData } = useMarketExploration();
 
 			const spyPostCalls = vi.spyOn(apiService, "get");
@@ -23,15 +23,19 @@ describe("useMarketExploration", async () => {
 			mock.onGet("/data/cxpc/DW/CI1/").reply(200, exploration_7d_dw);
 			mock.onGet("/data/cxpc/DW/IC1/").reply(200, exploration_7d_dw);
 			mock.onGet("/data/cxpc/DW/NC1/").reply(200, exploration_7d_dw);
+			mock.onGet("/data/cxpc/DW/CI2/").reply(200, exploration_7d_dw);
+			mock.onGet("/data/cxpc/DW/NC2/").reply(200, exploration_7d_dw);
 
 			const result = await getMaterialExplorationData("DW");
 
-			expect(spyPostCalls).toBeCalledTimes(4);
+			expect(spyPostCalls).toBeCalledTimes(6);
 
 			expect(result["AI1"]).toStrictEqual(exploration_7d_dw);
 			expect(result["CI1"]).toStrictEqual(exploration_7d_dw);
 			expect(result["IC1"]).toStrictEqual(exploration_7d_dw);
 			expect(result["NC1"]).toStrictEqual(exploration_7d_dw);
+			expect(result["CI2"]).toStrictEqual(exploration_7d_dw);
+			expect(result["NC2"]).toStrictEqual(exploration_7d_dw);
 		});
 	});
 });

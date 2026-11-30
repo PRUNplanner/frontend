@@ -10,14 +10,22 @@ import {
 } from "@/mcp/gameData";
 import { amount, defineTool, money } from "@/mcp/tools/shared";
 
-const EXCHANGES = ["AI1", "CI1", "IC1", "NC1", "UNIVERSE"] as const;
+const EXCHANGES = [
+	"AI1",
+	"CI1",
+	"IC1",
+	"NC1",
+	"CI2",
+	"NC2",
+	"UNIVERSE",
+] as const;
 const HOUR = 3_600_000;
 
 export const getMaterialPrices = defineTool({
 	name: "get_material_prices",
 	title: "Material prices",
 	description:
-		"Market data per material and exchange (AI1, CI1, IC1, NC1, and UNIVERSE: the volume-weighted mix, without an order book, so its ask, bid, supply and demand are null): ask, bid, VWAP 7D/30D, supply and demand (units in all sell and buy orders), traded volume 7D/30D, the data's date and age. history_30d sums up the last 30 days' daily VWAPs: min, median, max, last (last_days_ago, 0 = today, maybe partial), trend of the last 7 trading days against the first 7 (null without trades; see history_note); ask_vs_30d_pct and bid_vs_30d_pct place today's quotes in that range (0 = the low, 100 = the high). history: false skips it; get_price_history goes further back. planned_by_players: what PRUNplanner players' empires plan to make and use per day, against the traded volume.",
+		"Market data per material and exchange (AI1, CI1, IC1, NC1, CI2, NC2, and UNIVERSE: the volume-weighted mix of AI1, CI1, IC1 and NC1, without an order book, so its ask, bid, supply and demand are null): ask, bid, VWAP 7D/30D, supply and demand (units in all sell and buy orders), traded volume 7D/30D, the data's date and age. history_30d sums up the last 30 days' daily VWAPs: min, median, max, last (last_days_ago, 0 = today, maybe partial), trend of the last 7 trading days against the first 7 (null without trades; see history_note); ask_vs_30d_pct and bid_vs_30d_pct place today's quotes in that range (0 = the low, 100 = the high). history: false skips it; get_price_history goes further back. planned_by_players: what PRUNplanner players' empires plan to make and use per day, against the traded volume.",
 	inputSchema: z.object({
 		tickers: z.array(z.string()).min(1).max(50),
 		exchanges: z.array(z.enum(EXCHANGES)).optional(),

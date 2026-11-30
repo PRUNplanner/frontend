@@ -33,6 +33,8 @@ export const RULE_EXCHANGES: EXCHANGES_TYPE[] = [
 	"CI1",
 	"IC1",
 	"NC1",
+	"CI2",
+	"NC2",
 	"UNIVERSE",
 ];
 

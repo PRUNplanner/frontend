@@ -13,7 +13,7 @@ import type {
 import type { CX, CXData } from "@prunplanner/engine/schemas";
 import type { IMcpGameData } from "@/mcp/gameData";
 
-const EXCHANGES = ["AI1", "CI1", "IC1", "NC1"] as const;
+const EXCHANGES = ["AI1", "CI1", "IC1", "NC1", "CI2", "NC2"] as const;
 
 /**
  * How a calculation prices materials: "plan" is the empire's CX preference
@@ -39,7 +39,7 @@ const preference = (rules: CXData["cx_empire"]): CXData => ({
 });
 
 /**
- * Buys at the lowest ask and sells at the highest bid across the four
+ * Buys at the lowest ask and sells at the highest bid across the six
  * exchanges; a material without any quote falls back to the plan's book
  */
 function bestAskBidBook(
@@ -168,7 +168,7 @@ export function basisText(basis: PriceBasis, cx: CX | undefined) {
 		};
 	const what = basis.endsWith("_ASKBID")
 		? basis === "BEST_ASKBID"
-			? "bought at the lowest ask and sold at the highest bid across AI1, CI1, IC1, NC1"
+			? "bought at the lowest ask and sold at the highest bid across AI1, CI1, IC1, NC1, CI2, NC2"
 			: `bought at ${basis.slice(0, 3)} ask and sold at ${basis.slice(0, 3)} bid`
 		: `${basis.replace("_", " VWAP ")} for every material`;
 	return {
