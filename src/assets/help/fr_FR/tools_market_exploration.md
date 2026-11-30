@@ -1,4 +1,4 @@
-Avant de planifier autour d'un prix ou de commercer dessus, consulte l'Exploration du marché pour voir si ce prix est normal, en hausse ou en baisse. Elle montre l'historique des prix et le marché actuel d'un matériau sur les quatre échanges.
+Avant de planifier autour d'un prix ou de commercer dessus, consulte l'Exploration du marché pour voir si ce prix est normal, en hausse ou en baisse. It shows the price history and the current market of one material on all six exchanges.
 
 ## Historique des prix {#history}
 
@@ -12,7 +12,7 @@ PRUNplanner construit l'historique à partir des données de prix quotidiennes q
 
 ## Chiffres clés {#kpis}
 
-Les tuiles en haut décrivent le matériau sur les quatre échanges réunis ([[universe|Univers]]) :
+The tiles at the top describe the material across AI1, CI1, IC1 and NC1, the four exchanges of [[universe|Universe]] (CI2 and NC2 aren't part of it):
 
 | Tuile                                                                 | Ce qu'elle affiche                                                                                                                                                                                                                                                                                                      |
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -41,7 +41,7 @@ La Tendance pondérée affiche « — » quand l'un des quatre échanges n'a eu 
 
 Ici, tu vois un échange sous forme de graphique en chandeliers (ouverture, plus haut, plus bas, clôture par période), avec les unités échangées en barres en dessous.
 
-- **Bourse** : AI1 (par défaut), CI1, IC1 ou NC1.
+- **Exchange**: AI1 (default), CI1, IC1, NC1, CI2 or NC2.
 - **Intervalle** : **Quotidien**, **Hebdomadaire** (les semaines commencent le lundi) ou **Mensuel**, en UTC.
 
 Un jour sans données apparaît comme une bougie plate au dernier cours de clôture avec un volume de 0 : un trou ressemble donc à un jour calme.
