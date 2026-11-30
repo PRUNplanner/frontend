@@ -39,7 +39,7 @@ async function mountSearch() {
 	await vi.waitFor(async () => {
 		await flushPromises();
 		expect(document.querySelector("input")).not.toBeNull();
-	});
+	}, INDEX_LOAD);
 	const input = document.querySelector("input") as HTMLInputElement;
 	const type = async (q: string) => {
 		input.value = q;
@@ -53,7 +53,8 @@ async function mountSearch() {
 	return { ...mounted, input, type, key };
 }
 
-// the first search builds the index over every article, slow on a CI runner
+// the lazily loaded search and the first search's index over every
+// article: past waitFor's 1 s default on a busy CI runner
 const INDEX_LOAD = { timeout: 5000 };
 
 describe("HelpSearch", () => {
