@@ -1,15 +1,13 @@
 <script setup lang="ts">
 	import { PButton } from "@/ui";
 	import { copyToClipboard } from "@/util/data";
-	import { formatAmount } from "@/util/numbers";
 	import type { IXITTransferMaterial } from "@/features/xit/xitAction.types";
 
 	const { materials } = defineProps<{ materials: IXITTransferMaterial[] }>();
 
 	function copyMaterials(): void {
 		const rows = materials.map(
-			({ ticker, value }) =>
-				`${ticker}\t${formatAmount(value).replaceAll(",", "")}`
+			({ ticker, value }) => `${ticker}\t${String(value)}`
 		);
 		copyToClipboard(rows.join("\n"));
 	}
