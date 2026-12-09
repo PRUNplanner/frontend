@@ -15,7 +15,7 @@ profile `UserPreferences` sets the default origin and "buy from CX".
 | `useXITAction.ts` | `transferJSON(materials, { name, origin, destination, buy })`: optional `CX Buy` plus an `MTRA` transfer |
 | `useBurnXITAction.ts` | Resupply material table with weight/volume/cost totals, `fit()` for the days that fit |
 | `xitConstants.ts`, `xitAction.types.ts` | Origin stations and station → CX map; the JSON shape (`IXITJSON`) |
-| `components/` | `XITTransferActionButton`, `XITBurnActionButton` |
+| `components/` | `XITTransferActionButton` and `XITBurnActionButton` share `XITCopyMaterialsButton` for copying material rows |
 
 ## Gotchas
 

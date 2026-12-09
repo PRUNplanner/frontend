@@ -20,6 +20,7 @@
 
 	// Components
 	import MaterialTile from "@/features/material_tile/components/MaterialTile.vue";
+	import XITCopyMaterialsButton from "@/features/xit/components/XITCopyMaterialsButton.vue";
 
 	// Util
 	import { copyToClipboard } from "@/util/data";
@@ -111,6 +112,15 @@
 			nextTick().then(() => (showDrawer.value = true));
 		}
 	}
+
+	const actionJSON = computed(
+		() =>
+			transferJSON(localElements.value, {
+				name: props.transferName,
+				origin: burnOrigin.value,
+				buy: defaultBuyItemsFromCX.value,
+			}).value
+	);
 </script>
 
 <template>
@@ -147,16 +157,10 @@
 				</div>
 			</PFormItem>
 			<PFormItem :label="t('xit.form.json')">
-				<div class="w-full flex flex-row gap-1">
-					<div class="grow">
+				<div class="w-full flex flex-col items-end gap-3">
+					<div class="w-full">
 						<PInput
-							:value="
-								transferJSON(localElements, {
-									name: transferName,
-									origin: burnOrigin,
-									buy: defaultBuyItemsFromCX,
-								}).value
-							"
+							:value="actionJSON"
 							type="textarea"
 							class="w-full" />
 						<p
@@ -171,16 +175,10 @@
 							@click="
 								() => {
 									trackEvent('xit:transfer_copy', { source });
-									copyToClipboard(
-										transferJSON(localElements, {
-											name: transferName,
-											origin: burnOrigin,
-											buy: defaultBuyItemsFromCX,
-										}).value
-									);
+									copyToClipboard(actionJSON);
 								}
 							">
-							{{ $t("xit.buttons.copy") }}
+							{{ $t("xit.buttons.copy_json") }}
 						</PButton>
 					</div>
 				</div>
@@ -207,19 +205,6 @@
 				</tr>
 			</tbody>
 		</PTable>
-		<PButton
-			class="mt-3"
-			@click="
-				copyToClipboard(
-					localElements
-						.map(
-							(e) =>
-								`${e.ticker}\t${formatAmount(e.value).replaceAll(',', '')}`
-						)
-						.join('\n')
-				)
-			">
-			{{ $t("xit.buttons.copy") }}
-		</PButton>
+		<XITCopyMaterialsButton :materials="localElements" />
 	</PDrawer>
 </template>

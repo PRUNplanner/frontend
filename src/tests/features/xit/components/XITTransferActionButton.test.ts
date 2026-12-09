@@ -7,6 +7,7 @@ import XITTransferActionButton from "@/features/xit/components/XITTransferAction
 import PButton from "@/ui/components/PButton.vue";
 import PSelect from "@/ui/components/PSelect.vue";
 import { mountComponent } from "@/tests/mountComponent";
+import xitMessages from "@/locales/en_US/xit.json";
 
 vi.mock("@/lib/analytics/useAnalytics", () => ({
 	reportError: vi.fn(),
@@ -255,7 +256,7 @@ describe("XITTransferActionButton", () => {
 
 		await body()
 			.findAll("[role=dialog] button")
-			.find((b) => b.text() === "xit.buttons.copy")!
+			.find((b) => b.text() === "xit.buttons.copy_json")!
 			.trigger("click");
 
 		expect(writeText).toHaveBeenCalledTimes(1);
@@ -277,12 +278,15 @@ describe("XITTransferActionButton", () => {
 			// @ts-expect-error jsdom has no clipboard
 			delete navigator.clipboard;
 		});
-		const { wrapper } = await mountButton();
+		const { wrapper } = await mountComponent(
+			XITTransferActionButton,
+			{ elements: ELEMENTS },
+			{ messages: { xit: xitMessages } }
+		);
 		await open(wrapper);
 		await body()
 			.findAll("[role=dialog] button")
-			.filter((b) => b.text() === "xit.buttons.copy")
-			.at(-1)!
+			.find((b) => b.text() === "Copy materials")!
 			.trigger("click");
 		expect(writeText).toHaveBeenCalledWith("BBH\t12\nMCG\t1500");
 	});

@@ -16,6 +16,7 @@ import XITBurnActionButton from "@/features/xit/components/XITBurnActionButton.v
 import PSelect from "@/ui/components/PSelect.vue";
 import PInputNumber from "@/ui/components/PInputNumber.vue";
 import { mountComponent } from "@/tests/mountComponent";
+import xitMessages from "@/locales/en_US/xit.json";
 
 // test data
 import exchanges from "@/tests/test_data/api_data_exchanges.json";
@@ -364,13 +365,17 @@ describe("XITBurnActionButton", () => {
 			// @ts-expect-error jsdom has no clipboard
 			delete navigator.clipboard;
 		});
-		const { wrapper } = await mountButton();
+		const { wrapper } = await mountComponent(
+			XITBurnActionButton,
+			{ elements: ELEMENTS },
+			{ messages: { xit: xitMessages } }
+		);
 		await open(wrapper);
 		await rowInputs(wrapper).at(0)!.find("input").setValue("555");
 		await rowCheckboxes().at(1)!.setValue(false);
 		await body()
 			.findAll("[role=dialog] button")
-			.find((b) => b.text() === "xit.buttons.copy")!
+			.find((b) => b.text() === "Copy materials")!
 			.trigger("click");
 		expect(writeText).toHaveBeenCalledWith("DW\t555");
 	});

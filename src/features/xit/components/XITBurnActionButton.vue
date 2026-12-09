@@ -31,6 +31,7 @@
 
 	// Components
 	import MaterialTile from "@/features/material_tile/components/MaterialTile.vue";
+	import XITCopyMaterialsButton from "@/features/xit/components/XITCopyMaterialsButton.vue";
 
 	// UI
 	import {
@@ -119,6 +120,21 @@
 			materialOverrides: refMaterialOverrides,
 			materialInactives: refMaterialInactives,
 		});
+
+	const copyableMaterials = computed(() =>
+		materialTable.value
+			.filter((e) => Number.isFinite(e.total) && e.total > 0 && e.active)
+			.map(({ ticker, total }) => ({ ticker, value: total }))
+	);
+
+	const actionJSON = computed(
+		() =>
+			transferJSON(copyableMaterials.value, {
+				name: "Burn Supply",
+				origin: burnOrigin.value,
+				buy: defaultBuyItemsFromCX.value,
+			}).value
+	);
 </script>
 
 <template>
@@ -188,65 +204,23 @@
 				</PForm>
 			</div>
 			<div class="flex flex-col gap-3 pb-3 items-end">
+				<PInput
+					:aria-label="$t('xit.form.json')"
+					:value="actionJSON"
+					type="textarea"
+					class="w-full" />
 				<div>
 					<PButton
 						@click="
 							() => {
 								trackEvent('xit:burn_copy');
 
-								copyToClipboard(
-									transferJSON(
-										materialTable
-											.filter(
-												(mt) =>
-													mt.total !== Infinity &&
-													mt.total > 0 &&
-													mt.active
-											)
-											.map((m) => {
-												return {
-													ticker: m.ticker,
-													value: m.total,
-												};
-											}),
-										{
-											name: 'Burn Supply',
-											origin: burnOrigin,
-											buy: defaultBuyItemsFromCX,
-										}
-									).value
-								);
+								copyToClipboard(actionJSON);
 							}
 						">
 						{{ $t("xit.buttons.copy_json") }}
 					</PButton>
 				</div>
-				<PInput
-					:aria-label="$t('xit.form.json')"
-					:value="
-						transferJSON(
-							materialTable
-								.filter(
-									(mt) =>
-										mt.total !== Infinity &&
-										mt.total > 0 &&
-										mt.active
-								)
-								.map((m) => {
-									return {
-										ticker: m.ticker,
-										value: m.total,
-									};
-								}),
-							{
-								name: 'Burn Supply',
-								origin: burnOrigin,
-								buy: defaultBuyItemsFromCX,
-							}
-						).value
-					"
-					type="textarea"
-					class="w-full" />
 			</div>
 		</div>
 
@@ -350,25 +324,6 @@
 				</tr>
 			</tbody>
 		</PTable>
-		<PButton
-			class="mt-3"
-			@click="
-				copyToClipboard(
-					materialTable
-						.filter(
-							(e) =>
-								Number.isFinite(e.total) &&
-								e.total > 0 &&
-								e.active
-						)
-						.map(
-							(e) =>
-								`${e.ticker}\t${formatAmount(e.total).replaceAll(',', '')}`
-						)
-						.join('\n')
-				)
-			">
-			{{ $t("xit.buttons.copy") }}
-		</PButton>
+		<XITCopyMaterialsButton :materials="copyableMaterials" />
 	</PDrawer>
 </template>
