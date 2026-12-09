@@ -237,6 +237,7 @@ with input count only results for input the user chose:
 | `xit:burn_ship_fit` | `weight`, `volume` | |
 | `xit:transfer_open` | `source` (an `XITTransferSource`: which tool button) | |
 | `xit:transfer_copy` | `source` | |
+| `xit:materials_copy` | `drawer` (`burn`, `transfer`) | material rows copied to the clipboard |
 | `app:nav_click` | `target` (route name or `logout`), `area` (`sidebar`, `rail`, `mobile_bar`, `mobile_sheet`), `section` (`empire`, `plans`, `planning`, `tools`, `footer`) | a navigation entry clicked |
 | `app:version_reload` | `source` (`notice`, `chip`, `navigation`) | reload onto a newer build |
 | `app:version_later` | | update notice put off |

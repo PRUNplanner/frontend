@@ -13,7 +13,8 @@
 	},
 	"buttons": {
 		"copy_json": "Copy XIT JSON",
-		"copy": "@:common.buttons.copy"
+		"copy": "@:common.buttons.copy",
+		"copy_materials": "Copy materials"
 	},
 	"table": {
 		"ticker": "@:terms.material_ticker",

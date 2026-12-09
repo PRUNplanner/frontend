@@ -16,6 +16,7 @@ import XITBurnActionButton from "@/features/xit/components/XITBurnActionButton.v
 import PSelect from "@/ui/components/PSelect.vue";
 import PInputNumber from "@/ui/components/PInputNumber.vue";
 import { mountComponent } from "@/tests/mountComponent";
+import xitMessages from "@/locales/en_US/xit.json";
 
 // test data
 import exchanges from "@prunplanner/test-data/api_data_exchanges.json";
@@ -352,6 +353,34 @@ describe("XITBurnActionButton", () => {
 		expect(JSON.parse(writeText.mock.calls[0][0])).toEqual(xitJSON());
 		// @ts-expect-error jsdom has no clipboard, remove the stub again
 		delete navigator.clipboard;
+	});
+
+	it("copies only checked tickers with finite, positive amounts", async () => {
+		const writeText = vi.fn((_text: string) => Promise.resolve());
+		Object.defineProperty(navigator, "clipboard", {
+			value: { writeText },
+			configurable: true,
+		});
+		onTestFinished(() => {
+			// @ts-expect-error jsdom has no clipboard
+			delete navigator.clipboard;
+		});
+		const { wrapper } = await mountComponent(
+			XITBurnActionButton,
+			{ elements: ELEMENTS },
+			{ messages: { xit: xitMessages } }
+		);
+		await open(wrapper);
+		await rowInputs(wrapper).at(0)!.find("input").setValue("555");
+		await rowCheckboxes().at(1)!.setValue(false);
+		await body()
+			.findAll("[role=dialog] button")
+			.find((b) => b.text() === "Copy materials")!
+			.trigger("click");
+		expect(writeText).toHaveBeenCalledWith("DW\t555");
+		expect(trackEvent).toHaveBeenCalledWith("xit:materials_copy", {
+			drawer: "burn",
+		});
 	});
 
 	it("renders an empty table without elements", async () => {
