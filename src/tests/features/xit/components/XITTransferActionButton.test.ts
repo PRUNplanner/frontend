@@ -289,6 +289,9 @@ describe("XITTransferActionButton", () => {
 			.find((b) => b.text() === "Copy materials")!
 			.trigger("click");
 		expect(writeText).toHaveBeenCalledWith("BBH\t12\nMCG\t1500");
+		expect(trackEvent).toHaveBeenCalledWith("xit:materials_copy", {
+			drawer: "transfer",
+		});
 	});
 
 	it("renders an empty transfer without elements", async () => {

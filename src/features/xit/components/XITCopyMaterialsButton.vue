@@ -1,15 +1,21 @@
 <script setup lang="ts">
 	import { PButton } from "@/ui";
+	import { trackEvent } from "@/lib/analytics/useAnalytics";
 	import { copyToClipboard } from "@/util/data";
 	import type { IXITTransferMaterial } from "@/features/xit/xitAction.types";
 
-	const { materials } = defineProps<{ materials: IXITTransferMaterial[] }>();
+	const { materials, drawer } = defineProps<{
+		materials: IXITTransferMaterial[];
+		drawer: "burn" | "transfer";
+	}>();
 
-	function copyMaterials(): void {
+	async function copyMaterials(): Promise<void> {
 		const rows = materials.map(
 			({ ticker, value }) => `${ticker}\t${String(value)}`
 		);
-		copyToClipboard(rows.join("\n"));
+		if (await copyToClipboard(rows.join("\n"))) {
+			trackEvent("xit:materials_copy", { drawer });
+		}
 	}
 </script>
 

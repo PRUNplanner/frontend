@@ -324,6 +324,6 @@
 				</tr>
 			</tbody>
 		</PTable>
-		<XITCopyMaterialsButton :materials="copyableMaterials" />
+		<XITCopyMaterialsButton :materials="copyableMaterials" drawer="burn" />
 	</PDrawer>
 </template>

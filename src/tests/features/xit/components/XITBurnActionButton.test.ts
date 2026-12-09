@@ -378,6 +378,9 @@ describe("XITBurnActionButton", () => {
 			.find((b) => b.text() === "Copy materials")!
 			.trigger("click");
 		expect(writeText).toHaveBeenCalledWith("DW\t555");
+		expect(trackEvent).toHaveBeenCalledWith("xit:materials_copy", {
+			drawer: "burn",
+		});
 	});
 
 	it("renders an empty table without elements", async () => {

@@ -464,6 +464,7 @@ export interface IAnalyticsEventProperties {
 	"xit:burn_ship_fit": { weight: number; volume: number };
 	"xit:transfer_open": { source?: XITTransferSource };
 	"xit:transfer_copy": { source?: XITTransferSource };
+	"xit:materials_copy": { drawer: "burn" | "transfer" };
 
 	"app:nav_click": { target: string; area: NavArea; section: NavSection };
 	"app:version_reload": { source: "notice" | "chip" | "navigation" };

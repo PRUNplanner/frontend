@@ -205,6 +205,6 @@
 				</tr>
 			</tbody>
 		</PTable>
-		<XITCopyMaterialsButton :materials="localElements" />
+		<XITCopyMaterialsButton :materials="localElements" drawer="transfer" />
 	</PDrawer>
 </template>
