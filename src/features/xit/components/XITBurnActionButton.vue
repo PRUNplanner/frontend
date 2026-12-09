@@ -355,7 +355,12 @@
 			@click="
 				copyToClipboard(
 					materialTable
-						.filter((e) => Number.isFinite(e.total) && e.total > 0)
+						.filter(
+							(e) =>
+								Number.isFinite(e.total) &&
+								e.total > 0 &&
+								e.active
+						)
 						.map(
 							(e) =>
 								`${e.ticker}\t${formatAmount(e.total).replaceAll(',', '')}`

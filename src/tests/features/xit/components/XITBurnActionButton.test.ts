@@ -354,7 +354,7 @@ describe("XITBurnActionButton", () => {
 		delete navigator.clipboard;
 	});
 
-	it("copies only the displayed tickers and amounts", async () => {
+	it("copies only checked tickers with finite, positive amounts", async () => {
 		const writeText = vi.fn((_text: string) => Promise.resolve());
 		Object.defineProperty(navigator, "clipboard", {
 			value: { writeText },
@@ -367,11 +367,12 @@ describe("XITBurnActionButton", () => {
 		const { wrapper } = await mountButton();
 		await open(wrapper);
 		await rowInputs(wrapper).at(0)!.find("input").setValue("555");
+		await rowCheckboxes().at(1)!.setValue(false);
 		await body()
 			.findAll("[role=dialog] button")
 			.find((b) => b.text() === "xit.buttons.copy")!
 			.trigger("click");
-		expect(writeText).toHaveBeenCalledWith("DW\t555\nRAT\t1950");
+		expect(writeText).toHaveBeenCalledWith("DW\t555");
 	});
 
 	it("renders an empty table without elements", async () => {
