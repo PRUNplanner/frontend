@@ -69,3 +69,5 @@ The amount per material is what tops the stock up to the target days: net daily 
 In the example from [Calculations](/help/fio_burn#calculations), with **Target Days** at 20 the amount is 30 × 20 − 300 = 300 units, which tops the store up to 600, 20 days of net use.
 
 **Copy XIT JSON** copies the package ("PRUNplanner Burn Supply") for Refined PrUn. With **Buy From CX**, it first buys at the origin's exchange and then transfers the load. You choose the destination when you run it.
+
+**Copy materials** copies the resupply list as one ticker and amount per line, separated by a tab, with no header. Paste the list into an XIT ACT material group.

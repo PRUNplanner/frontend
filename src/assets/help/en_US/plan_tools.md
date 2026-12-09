@@ -96,9 +96,11 @@ The XIT buttons in Construction, Supply and Repair open a drawer with an [[xit|X
 |---|---|---|
 | **Origin** | **Configure on Execution** | Where the materials come from: one of the six station warehouses (Antares, Arclight, Benten, Hortus, Hubur, Moria), or chosen when you run the package. |
 | **Buy From CX** | on | Adds a step that buys the materials on that station's exchange before the transfer. "**Only warehouse origin allows purchasing.**" With **Configure on Execution** the box is disabled. |
-| **JSON** | | The package. **Copy** puts it on the clipboard. |
+| **JSON** | | The package. **Copy XIT JSON** puts it on the clipboard. |
 
 Below the fields, a table lists each material and its amount, leaving out materials with an amount of 0. The package is named "PRUNplanner" plus the tool (for example "PRUNplanner Supply Cart"), and you always choose its destination when you run it. **Origin** and **Buy From CX** are saved with your preferences and shared by every XIT button, including FIO Burn and FIO Repair.
+
+**Copy materials** copies the material list as one ticker and amount per line, separated by a tab, with no header. Paste the list into an XIT ACT material group.
 
 ## Visits {#visits}
 
