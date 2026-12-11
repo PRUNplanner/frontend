@@ -278,9 +278,9 @@ describe("Government: Upkeep Calculations", () => {
 				(c) => c.ticker === "PK" && c.buildingTicker === "EMC"
 			);
 
-			// EMC: 2 PK/day provide 200 safety + 200 health
-			expect(pk?.needProvided).toBe(200);
-			expect(pk?.pricePerNeed).toBeCloseTo((100 * 2) / 400, 10);
+			// EMC: 2 PK/day provide 300 safety + 300 health
+			expect(pk?.needProvided).toBe(300);
+			expect(pk?.pricePerNeed).toBeCloseTo((100 * 2) / 600, 10);
 		});
 	});
 

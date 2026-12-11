@@ -111,14 +111,14 @@ describe("UpkeepPriceCalculator", () => {
 		const { wrapper } = await mountCalculator(CX_CHEAP);
 
 		// price per need = price * qty per day / need of the building,
-		// EMC provides safety and health: its need counts twice (2 * 200)
+		// EMC provides safety and health: its need counts twice (2 * 300)
 		expect(rows(wrapper)).toEqual([
-			// 5 * 2 / 400
-			["PK", "EMC", "0.0250", "5.00", "2.00"],
-			// 50 * 1 / 1250
-			["POW", "SDP", "0.0400", "50.00", "1.00"],
-			// 50 * 0.4 / 400
-			["POW", "EMC", "0.0500", "50.00", "0.40"],
+			// 5 * 2 / 600
+			["PK", "EMC", "0.0167", "5.00", "2.00"],
+			// 50 * 1 / 1875
+			["POW", "SDP", "0.0267", "50.00", "1.00"],
+			// 50 * 0.4 / 600
+			["POW", "EMC", "0.0333", "50.00", "0.40"],
 			// 10 * 10 / 833.3
 			["DW", "SST", "0.1200", "10.00", "10.00"],
 			// 20 * 10 / 833.3
@@ -187,14 +187,14 @@ describe("UpkeepPriceCalculator", () => {
 		);
 		// the priced health materials
 		expect(rows(wrapper).slice(0, 5)).toEqual([
-			// HOS: 5 * 2 / 833.33
-			["PK", "HOS", "0.0120", "5.00", "2.00"],
-			// EMC: 5 * 2 / (2 * 200)
-			["PK", "EMC", "0.0250", "5.00", "2.00"],
-			// EMC: 50 * 0.4 / 400
-			["POW", "EMC", "0.0500", "50.00", "0.40"],
-			// WCE, health and comfort: 10 * 6 / (2 * 166.67)
-			["DW", "WCE", "0.1800", "10.00", "6.00"],
+			// HOS: 5 * 2 / 1250
+			["PK", "HOS", "0.0080", "5.00", "2.00"],
+			// EMC: 5 * 2 / (2 * 300)
+			["PK", "EMC", "0.0167", "5.00", "2.00"],
+			// EMC: 50 * 0.4 / 600
+			["POW", "EMC", "0.0333", "50.00", "0.40"],
+			// WCE, health and comfort: 10 * 6 / (2 * 250)
+			["DW", "WCE", "0.1200", "10.00", "6.00"],
 			// INF: 20 * 10 / 833.33
 			["OFF", "INF", "0.2400", "20.00", "10.00"],
 		]);
@@ -206,12 +206,12 @@ describe("UpkeepPriceCalculator", () => {
 	});
 
 	it.each([
-		// 4DA: 50 * 2 / 833.3, below WCE: 10 * 6 / (2 * 166.7) = 0.1800
-		["comfort", ["POW", "4DA", "0.1200"]],
-		// VRT: 50 * 1.4 / 833.3, below ACA: 10 * 10 / (2 * 166.7) = 0.2999
-		["culture", ["POW", "VRT", "0.0840"]],
-		// PBH, culture and education: 20 * 10 / (2 * 166.7)
-		["education", ["OFF", "PBH", "0.5999"]],
+		// 4DA: 50 * 2 / 1250, below WCE: 10 * 6 / (2 * 250) = 0.1200
+		["comfort", ["POW", "4DA", "0.0800"]],
+		// VRT: 50 * 1.4 / 1250, below ACA: 10 * 10 / (2 * 250) = 0.2000
+		["culture", ["POW", "VRT", "0.0560"]],
+		// PBH, culture and education: 20 * 10 / (2 * 250)
+		["education", ["OFF", "PBH", "0.4000"]],
 	])(
 		"lists the cheapest %s material",
 		async (need, [ticker, building, pricePerNeed]) => {
@@ -250,11 +250,11 @@ describe("UpkeepPriceCalculator", () => {
 		expect(needButton(wrapper, "health").attributes("aria-pressed")).toBe(
 			"true"
 		);
-		// WCE: 1000 * 6 / (2 * 166.67)
+		// WCE: 1000 * 6 / (2 * 250)
 		expect(rows(wrapper).at(0)!.slice(0, 3)).toEqual([
 			"DW",
 			"WCE",
-			"17.9996",
+			"12.0000",
 		]);
 	});
 

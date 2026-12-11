@@ -39,7 +39,7 @@ export const UPKEEP_BUILDINGS: IUpkeepBuilding[] = [
 			{ ticker: "SUD", qtyPerDay: 0.07 },
 		],
 		needs: {
-			safety: 1250,
+			safety: 1875,
 			health: 0,
 			comfort: 0,
 			culture: 0,
@@ -57,8 +57,8 @@ export const UPKEEP_BUILDINGS: IUpkeepBuilding[] = [
 			{ ticker: "BSC", qtyPerDay: 0.07 },
 		],
 		needs: {
-			safety: 200,
-			health: 200,
+			safety: 300,
+			health: 300,
 			comfort: 0,
 			culture: 0,
 			education: 0,
@@ -93,7 +93,7 @@ export const UPKEEP_BUILDINGS: IUpkeepBuilding[] = [
 		],
 		needs: {
 			safety: 0,
-			health: 833.33,
+			health: 1250,
 			comfort: 0,
 			culture: 0,
 			education: 0,
@@ -112,8 +112,8 @@ export const UPKEEP_BUILDINGS: IUpkeepBuilding[] = [
 		],
 		needs: {
 			safety: 0,
-			health: 166.67,
-			comfort: 166.7,
+			health: 250,
+			comfort: 250,
 			culture: 0,
 			education: 0,
 		},
@@ -144,7 +144,7 @@ export const UPKEEP_BUILDINGS: IUpkeepBuilding[] = [
 		needs: {
 			safety: 0,
 			health: 0,
-			comfort: 833.3,
+			comfort: 1250,
 			culture: 0,
 			education: 0,
 		},
@@ -163,8 +163,8 @@ export const UPKEEP_BUILDINGS: IUpkeepBuilding[] = [
 		needs: {
 			safety: 0,
 			health: 0,
-			comfort: 166.7,
-			culture: 166.7,
+			comfort: 250,
+			culture: 250,
 			education: 0,
 		},
 	},
@@ -194,7 +194,7 @@ export const UPKEEP_BUILDINGS: IUpkeepBuilding[] = [
 			safety: 0,
 			health: 0,
 			comfort: 0,
-			culture: 833.3,
+			culture: 1250,
 			education: 0,
 		},
 	},
@@ -213,8 +213,8 @@ export const UPKEEP_BUILDINGS: IUpkeepBuilding[] = [
 			safety: 0,
 			health: 0,
 			comfort: 0,
-			culture: 166.7,
-			education: 166.7,
+			culture: 250,
+			education: 250,
 		},
 	},
 	{
@@ -245,7 +245,7 @@ export const UPKEEP_BUILDINGS: IUpkeepBuilding[] = [
 			health: 0,
 			comfort: 0,
 			culture: 0,
-			education: 833.3,
+			education: 1250,
 		},
 	},
 ];
